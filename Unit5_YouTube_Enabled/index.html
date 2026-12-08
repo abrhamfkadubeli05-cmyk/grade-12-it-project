@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="description" content="Expanded Grade 12 Information Technology Unit 5 classroom presentation">
+<title>Grade 12 IT | Unit 5 — Maintenance & Troubleshooting</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="shell">
+  <aside class="sidebar">
+    <div class="brand"><span class="brand-mark">IT</span><div><b>GRADE 12</b><small>INFORMATION TECHNOLOGY</small></div></div>
+    <div class="unit-label">UNIT 05</div>
+    <h1>Maintenance &amp;<br>Troubleshooting</h1>
+    <p class="side-intro">Complete classroom lesson · Textbook + extra explanations</p>
+    <nav id="toc" aria-label="Presentation contents"></nav>
+    <div class="side-foot">Use ← → keys to navigate<br>Works offline in your browser</div>
+  </aside>
+  <main class="main">
+    <header class="toolbar">
+      <div><span class="eyebrow">CLASSROOM PRESENTATION</span><strong id="topTitle">Unit overview</strong></div>
+      <div class="toolbar-actions">
+        <button class="tool-btn" onclick="window.print()">Print / PDF</button>
+        <button class="tool-btn blue" onclick="toggleFullscreen()">Fullscreen</button>
+      </div>
+    </header>
+    <div class="content">
+      <div class="slide-head"><div><span id="sectionTag" class="tag">UNIT 5</span><span id="slideCount" class="slide-count"></span></div><div class="progress-track"><span id="progressBar"></span></div></div>
+      <article id="slide" class="slide" aria-live="polite"></article>
+      <div class="controls">
+        <button id="prevBtn" class="nav-btn" onclick="move(-1)">← Previous</button>
+        <span id="counter"></span>
+        <button id="nextBtn" class="nav-btn next" onclick="move(1)">Next →</button>
+      </div>
+      <p class="keyboard-hint">Tip: Press the left or right arrow key to change slides.</p>
+    </div>
+  </main>
+</div>
+<script src="script.js"></script>
+</body>
+</html>
