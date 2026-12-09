@@ -1358,6 +1358,7 @@ function nextTimedQuestion() {
     Short answers completed: ${shortCount}/6<br>
     <span>Short answers require teacher review.</span>
   `;
+  updateQuestionNavigator(25);
 }
 
 // FINAL PAGE WITH EIGHT BLANK STUDENT NAME LINES
