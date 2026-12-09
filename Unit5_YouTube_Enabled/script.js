@@ -1372,6 +1372,21 @@ const groupNames = [
     { name: "8.TAREKEGN KASA", number: "ID: 63" },
     
 ];
+/* Expose the complete authored website knowledge to the embedded A+7.2 tutor.
+   This includes every slide, explanation, quiz, assessment and group-member entry. */
+window.APLUS_KNOWLEDGE_BASE = {
+  slides: slides.map((item, index) => ({
+    slideNumber: index + 1,
+    group: item.group,
+    title: item.title,
+    lead: item.lead || "",
+    explanation: item.namesPage ? slideExplanations[32] : (item.assessment ? slideExplanations[29] : slideExplanations[index - 1] || ""),
+    content: item,
+  })),
+  assessment: assessmentData,
+  groupMembers: groupNames,
+  textbookReference: "Grade 12 Information Technology Student Textbook, Unit 5, printed pages 135–160."
+};
 function buildNamesPage() {
     return `
         <div class="names-instruction">
