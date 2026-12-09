@@ -237,77 +237,304 @@
   }
 
   function tutorHtml() {
-    return '<button type="button" class="ai-tutor-launch" id="aiTutorLaunch" aria-expanded="false"><span class="ai-spark">✦</span> Ask AI Tutor</button>' +
-      '<section class="ai-tutor-window" id="aiTutorWindow" aria-label="Grade 12 IT AI tutor" aria-hidden="true">' +
-      '<header class="ai-tutor-header"><div class="ai-tutor-brand"><div class="ai-tutor-avatar">✦</div><div><b>Grade 12 IT Tutor</b><small>Unit 5 · AI learning assistant</small></div></div><button class="ai-tutor-close" id="aiTutorClose" type="button" aria-label="Close tutor">×</button></header>' +
-      '<div class="ai-tutor-messages" id="aiTutorMessages"><div class="ai-msg assistant">Hello! I can explain this Unit 5 lesson, give examples, or quiz you. What would you like to understand?</div></div>' +
-      '<div class="ai-tutor-chips"><button type="button" data-prompt="Explain this slide in simpler words.">Explain this slide</button><button type="button" data-prompt="Give me a real computer maintenance example.">Give an example</button><button type="button" data-prompt="Ask me three revision questions about this topic.">Quiz me</button></div>' +
-      '<form class="ai-tutor-compose" id="aiTutorForm"><textarea id="aiTutorInput" rows="1" maxlength="1200" placeholder="Ask about this lesson..." aria-label="Ask the AI tutor"></textarea><button type="submit" class="ai-tutor-send" id="aiTutorSend">Send</button></form>' +
-      '<div class="ai-tutor-status" id="aiTutorStatus">AI-generated answers · Do not enter private information.</div></section>';
+    return '<button type="button" class="ai-tutor-launch" id="aiTutorLaunch" aria-expanded="false"><span class="a-plus-mark">A<sup>+</sup></span><span>A⁺7.2</span></button>' +
+      '<section class="ai-tutor-window" id="aiTutorWindow" aria-label="A plus 7.2 AI assistant" aria-hidden="true">' +
+      '<header class="ai-tutor-header">' +
+        '<div class="ai-tutor-brand"><div class="ai-tutor-avatar"><span class="a-plus-mark">A<sup>+</sup></span></div><div><b>A⁺7.2</b><small>AI learning companion</small></div></div>' +
+        '<div class="ai-tutor-head-actions"><button class="ai-head-btn" id="aiTutorNew" type="button" title="New chat" aria-label="New chat">＋</button><button class="ai-head-btn" id="aiTutorHistoryToggle" type="button" title="Chat history" aria-label="Chat history">◷</button><button class="ai-head-btn" id="aiTutorExpand" type="button" title="Expand chat" aria-label="Expand chat">⤢</button><button class="ai-tutor-close" id="aiTutorClose" type="button" aria-label="Close assistant">×</button></div>' +
+      '</header>' +
+      '<div class="ai-history-panel" id="aiTutorHistory" hidden><div class="ai-history-title">Recent conversations</div><div id="aiTutorHistoryList"></div></div>' +
+      '<div class="ai-tutor-messages" id="aiTutorMessages"><div class="ai-msg assistant"><div class="ai-msg-text">Hello! I’m A⁺7.2. I know the lessons and learning materials on this website, and you can also ask me about other subjects. What would you like to explore?</div></div></div>' +
+      '<div class="ai-tutor-chips"><button type="button" data-prompt="Explain the current slide in simple words.">Explain this slide</button><button type="button" data-prompt="Give me a practical example of this topic.">Give an example</button><button type="button" data-prompt="Quiz me on this topic and check my answers.">Quiz me</button></div>' +
+      '<div class="ai-tutor-voicebar"><span id="aiTutorVoiceStatus">Voice ready when you are</span><label class="ai-auto-voice"><input type="checkbox" id="aiTutorAutoVoice"> Auto-read answers</label></div>' +
+      '<div class="ai-image-preview" id="aiTutorImagePreview" hidden><img id="aiTutorPreviewImage" alt="Selected attachment"><button type="button" id="aiTutorRemoveImage" aria-label="Remove image">×</button></div>' +
+      '<form class="ai-tutor-compose" id="aiTutorForm"><input id="aiTutorFile" type="file" accept="image/png,image/jpeg,image/webp" hidden><button type="button" class="ai-compose-tool" id="aiTutorAttach" title="Attach an image" aria-label="Attach an image">＋</button><textarea id="aiTutorInput" rows="1" maxlength="3000" placeholder="Ask A⁺7.2 anything..." aria-label="Ask A plus 7.2"></textarea><button type="button" class="ai-compose-tool ai-mic-btn" id="aiTutorMic" title="Speak your question" aria-label="Speak your question">🎙</button><button type="submit" class="ai-tutor-send" id="aiTutorSend" aria-label="Send message">↑</button></form>' +
+      '<div class="ai-tutor-status" id="aiTutorStatus">Answers can use this website’s content or general knowledge. Avoid sharing private information.</div></section>';
   }
 
   const chatHistory = [];
-  function addChatMessage(role, content) {
+  let pendingImageData = "";
+  let lastQuestion = "";
+  let lastImageData = "";
+  let autoVoice = false;
+  let activeRecognition = null;
+  let speaking = false;
+  let lastAnswerButton = null;
+  const historyStorageKey = "aplus72-chat-history-v1";
+
+  function addChatMessage(role, content, imageData) {
     const host = document.getElementById("aiTutorMessages");
     const bubble = document.createElement("div");
     bubble.className = "ai-msg " + role;
-    bubble.textContent = content;
+    const text = document.createElement("div");
+    text.className = "ai-msg-text";
+    text.textContent = content;
+    bubble.appendChild(text);
+    if (imageData) {
+      const image = document.createElement("img");
+      image.className = "ai-msg-image";
+      image.src = imageData;
+      image.alt = "Image attached to the question";
+      bubble.appendChild(image);
+    }
+    if (role === "assistant" && content && content !== "Thinking…") {
+      const actions = document.createElement("div");
+      actions.className = "ai-msg-actions";
+      const listen = document.createElement("button");
+      listen.type = "button";
+      listen.textContent = "🔊 Listen";
+      listen.addEventListener("click", () => {
+        if (speaking) {
+          window.speechSynthesis?.cancel();
+          speaking = false;
+          listen.textContent = "🔊 Listen";
+        } else {
+          speakAnswer(content, listen);
+        }
+      });
+      const copy = document.createElement("button");
+      copy.type = "button";
+      copy.textContent = "Copy";
+      copy.addEventListener("click", async () => {
+        try {
+          await navigator.clipboard.writeText(content);
+          copy.textContent = "Copied";
+          setTimeout(() => { copy.textContent = "Copy"; }, 1400);
+        } catch (_) {
+          document.getElementById("aiTutorStatus").textContent = "Copy is unavailable in this browser.";
+        }
+      });
+      const regenerate = document.createElement("button");
+      regenerate.type = "button";
+      regenerate.textContent = "Regenerate";
+      regenerate.addEventListener("click", () => regenerateAnswer());
+      actions.append(listen, copy, regenerate);
+      bubble.appendChild(actions);
+    }
     host.appendChild(bubble);
     host.scrollTop = host.scrollHeight;
     return bubble;
   }
 
+  function speakAnswer(text, button) {
+    if (!("speechSynthesis" in window)) {
+      document.getElementById("aiTutorVoiceStatus").textContent = "Spoken answers are not supported by this browser.";
+      return;
+    }
+    window.speechSynthesis.cancel();
+    const utterance = new SpeechSynthesisUtterance(String(text || ""));
+    utterance.rate = 1;
+    utterance.pitch = 1;
+    utterance.onstart = () => {
+      speaking = true;
+      if (button) button.textContent = "■ Stop";
+      document.getElementById("aiTutorVoiceStatus").textContent = "A⁺7.2 is speaking…";
+    };
+    utterance.onend = utterance.onerror = () => {
+      speaking = false;
+      if (button) button.textContent = "🔊 Listen";
+      document.getElementById("aiTutorVoiceStatus").textContent = "Voice ready when you are";
+    };
+    window.speechSynthesis.speak(utterance);
+  }
+
+  function saveConversation() {
+    if (!chatHistory.length) return;
+    try {
+      const stored = JSON.parse(localStorage.getItem(historyStorageKey) || "[]");
+      const firstQuestion = chatHistory.find(item => item.role === "user")?.content || "New conversation";
+      const record = { id: Date.now(), title: firstQuestion.slice(0, 58), messages: chatHistory.slice(-30), updatedAt: new Date().toISOString() };
+      stored.unshift(record);
+      localStorage.setItem(historyStorageKey, JSON.stringify(stored.slice(0, 20)));
+    } catch (_) {}
+  }
+
+  function renderHistory() {
+    const host = document.getElementById("aiTutorHistoryList");
+    if (!host) return;
+    let records = [];
+    try { records = JSON.parse(localStorage.getItem(historyStorageKey) || "[]"); } catch (_) {}
+    host.replaceChildren();
+    if (!records.length) {
+      const empty = document.createElement("p");
+      empty.className = "ai-history-empty";
+      empty.textContent = "Your saved conversations will appear here.";
+      host.appendChild(empty);
+      return;
+    }
+    records.forEach(record => {
+      const button = document.createElement("button");
+      button.type = "button";
+      button.className = "ai-history-item";
+      button.textContent = record.title || "Conversation";
+      button.addEventListener("click", () => {
+        chatHistory.splice(0, chatHistory.length, ...(record.messages || []));
+        document.getElementById("aiTutorMessages").replaceChildren();
+        chatHistory.forEach(message => addChatMessage(message.role, message.content));
+        document.getElementById("aiTutorHistory").hidden = true;
+        document.getElementById("aiTutorStatus").textContent = "Conversation restored.";
+      });
+      host.appendChild(button);
+    });
+  }
+
+  function flattenKnowledge(value, prefix, out) {
+    if (value == null) return;
+    if (typeof value === "string" || typeof value === "number" || typeof value === "boolean") {
+      out.push(prefix + ": " + String(value));
+    } else if (Array.isArray(value)) {
+      value.forEach((item, index) => flattenKnowledge(item, prefix + " " + (index + 1), out));
+    } else if (typeof value === "object") {
+      Object.keys(value).forEach(key => {
+        if (key === "image" || key === "video" || key === "youtube") {
+          if (value[key]) out.push(prefix + " " + key + ": " + value[key]);
+        } else flattenKnowledge(value[key], prefix + " " + key, out);
+      });
+    }
+  }
+
+  function websiteKnowledgeFor(question) {
+    const base = window.APLUS_KNOWLEDGE_BASE;
+    if (!base || !Array.isArray(base.slides)) return "";
+    const words = String(question || "").toLowerCase().match(/[a-z0-9]{3,}/g) || [];
+    const current = currentLessonContext();
+    const docs = base.slides.map(item => {
+      const out = [];
+      flattenKnowledge(item.content, "Content", out);
+      if (item.explanation) out.push("Slide explanation: " + item.explanation);
+      const text = "Section: " + item.group + "\nSlide " + item.slideNumber + ": " + item.title + "\n" + (item.lead || "") + "\n" + out.join("\n");
+      const lower = text.toLowerCase();
+      const score = words.reduce((sum, word) => sum + (lower.includes(word) ? 1 : 0), 0) + (item.title === current.title ? 4 : 0);
+      return { score, text };
+    }).sort((a, b) => b.score - a.score);
+    const assessment = "ASSESSMENT AND QUIZ CONTENT:\n" + JSON.stringify(base.assessment || {});
+    const members = "GROUP PRESENTATION INFORMATION:\n" + JSON.stringify(base.groupMembers || []);
+    const selected = docs.filter((doc, index) => doc.score > 0 || index < 2).slice(0, 5).map(doc => doc.text);
+    return (selected.join("\n\n---\n\n") + "\n\n" + assessment + "\n\n" + members).slice(0, 10500);
+  }
+
   function currentLessonContext() {
-    const text = Array.from(slide.querySelectorAll(".section-kicker,h2,.lead,.teaching-explanation,.info-card,.content-card,.callout,.step"))
+    const text = Array.from(slide.querySelectorAll(".section-kicker,h2,.lead,.teaching-explanation,.info-card,.content-card,.callout,.step,.quiz,.reference"))
       .map(el => el.innerText || el.textContent || "").join("\n");
     return {
-      section: slide.querySelector(".section-kicker")?.textContent?.trim() || "UNIT 5",
+      section: slide.querySelector(".section-kicker")?.textContent?.trim() || "Unit 5",
       title: slide.querySelector("h2")?.textContent?.trim() || "Unit 5 overview",
-      content: text.slice(0, 4200)
+      content: text.slice(0, 3600)
     };
   }
 
-  async function askTutor(question) {
+  async function askTutor(question, imageData, isRegenerate) {
     const input = document.getElementById("aiTutorInput");
     const send = document.getElementById("aiTutorSend");
     const status = document.getElementById("aiTutorStatus");
     const clean = String(question || "").trim();
-    if (!clean || send.disabled) return;
-
-    chatHistory.push({ role: "user", content: clean });
-    addChatMessage("user", clean);
+    if ((!clean && !imageData) || send.disabled) return;
+    if (!isRegenerate) {
+      chatHistory.push({ role: "user", content: clean || "Please explain the attached image." });
+      addChatMessage("user", clean || "Please explain the attached image.", imageData);
+      lastQuestion = clean || "Please explain the attached image.";
+      lastImageData = imageData || "";
+    } else {
+      chatHistory.push({ role: "user", content: clean });
+    }
     input.value = "";
+    pendingImageData = "";
+    document.getElementById("aiTutorImagePreview").hidden = true;
     send.disabled = true;
-    send.textContent = "...";
-    status.textContent = "Thinking about your Unit 5 question...";
+    send.textContent = "…";
+    status.textContent = "A⁺7.2 is thinking…";
     const pending = addChatMessage("assistant", "Thinking…");
-
     try {
       const response = await fetch("/api/tutor", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ messages: chatHistory.slice(-8), lessonContext: currentLessonContext() })
+        body: JSON.stringify({
+          messages: chatHistory.slice(-10),
+          lessonContext: currentLessonContext(),
+          knowledgeContext: websiteKnowledgeFor(clean),
+          imageData: imageData || ""
+        })
       });
       const result = await response.json().catch(() => ({}));
       if (!response.ok) {
-        let errorText = result.error || "The AI tutor could not answer right now.";
-        if (response.status === 503) {
-          errorText = "The tutor is displayed, but its AI model connection is not configured yet. Add AI_GATEWAY_API_KEY in Vercel Project Settings → Environment Variables, then redeploy the preview.";
-        }
+        let errorText = result.error || "A⁺7.2 could not answer right now.";
+        if (response.status === 503) errorText = "The A⁺7.2 interface is ready, but the AI connection needs an AI_GATEWAY_API_KEY in Vercel Environment Variables before it can answer.";
         throw new Error(errorText);
       }
       const answer = String(result.answer || "I could not generate an answer. Please try again.");
-      pending.textContent = answer;
+      pending.querySelector(".ai-msg-text").textContent = answer;
+      pending.classList.remove("pending");
+      const actions = document.createElement("div");
+      actions.className = "ai-msg-actions";
+      const listen = document.createElement("button");
+      listen.type = "button";
+      listen.textContent = "🔊 Listen";
+      listen.addEventListener("click", () => {
+        if (speaking) { window.speechSynthesis?.cancel(); speaking = false; listen.textContent = "🔊 Listen"; }
+        else speakAnswer(answer, listen);
+      });
+      const copy = document.createElement("button");
+      copy.type = "button";
+      copy.textContent = "Copy";
+      copy.addEventListener("click", async () => {
+        try { await navigator.clipboard.writeText(answer); copy.textContent = "Copied"; setTimeout(() => copy.textContent = "Copy", 1400); }
+        catch (_) { status.textContent = "Copy is unavailable in this browser."; }
+      });
+      const again = document.createElement("button");
+      again.type = "button";
+      again.textContent = "Regenerate";
+      again.addEventListener("click", regenerateAnswer);
+      actions.append(listen, copy, again);
+      pending.appendChild(actions);
       chatHistory.push({ role: "assistant", content: answer });
-      status.textContent = "AI Tutor · Focused on the current lesson.";
+      saveConversation();
+      status.textContent = "A⁺7.2 · Website-aware and ready for any subject.";
+      if (autoVoice) speakAnswer(answer, listen);
     } catch (error) {
-      pending.textContent = error.message || "Connection error. Please try again.";
+      pending.querySelector(".ai-msg-text").textContent = error.message || "Connection error. Please try again.";
       status.textContent = "AI connection needs attention.";
     } finally {
       send.disabled = false;
-      send.textContent = "Send";
+      send.textContent = "↑";
       input.focus();
     }
+  }
+
+  function regenerateAnswer() {
+    if (!lastQuestion) return;
+    const last = chatHistory[chatHistory.length - 1];
+    if (last && last.role === "assistant") chatHistory.pop();
+    if (last && last.role === "user") chatHistory.pop();
+    askTutor(lastQuestion, lastImageData, true);
+  }
+
+  function startVoiceInput() {
+    const Recognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+    const status = document.getElementById("aiTutorVoiceStatus");
+    if (!Recognition) {
+      status.textContent = "Voice input is not supported in this browser. You can still type.";
+      return;
+    }
+    if (activeRecognition) {
+      activeRecognition.stop();
+      activeRecognition = null;
+      status.textContent = "Voice input stopped.";
+      return;
+    }
+    const recognition = new Recognition();
+    activeRecognition = recognition;
+    recognition.lang = "en-US";
+    recognition.interimResults = true;
+    recognition.continuous = false;
+    recognition.onstart = () => status.textContent = "Listening… speak your question.";
+    recognition.onresult = event => {
+      let transcript = "";
+      for (let i = event.resultIndex; i < event.results.length; i++) transcript += event.results[i][0].transcript;
+      document.getElementById("aiTutorInput").value = transcript;
+    };
+    recognition.onerror = () => status.textContent = "Microphone unavailable or permission denied.";
+    recognition.onend = () => { activeRecognition = null; if (status.textContent === "Listening… speak your question.") status.textContent = "Voice ready when you are"; };
+    recognition.start();
   }
 
   function initTutor() {
@@ -319,6 +546,8 @@
       windowEl.classList.remove("open");
       windowEl.setAttribute("aria-hidden", "true");
       toggle.setAttribute("aria-expanded", "false");
+      window.speechSynthesis?.cancel();
+      speaking = false;
     }
     toggle.addEventListener("click", () => {
       windowEl.classList.toggle("open");
@@ -328,14 +557,62 @@
       if (isOpen) document.getElementById("aiTutorInput").focus();
     });
     document.getElementById("aiTutorClose").addEventListener("click", closeTutor);
+    document.getElementById("aiTutorExpand").addEventListener("click", event => {
+      windowEl.classList.toggle("expanded");
+      const expanded = windowEl.classList.contains("expanded");
+      event.currentTarget.textContent = expanded ? "⤡" : "⤢";
+      event.currentTarget.title = expanded ? "Restore chat size" : "Expand chat";
+    });
+    document.getElementById("aiTutorNew").addEventListener("click", () => {
+      saveConversation();
+      chatHistory.length = 0;
+      lastQuestion = "";
+      lastImageData = "";
+      document.getElementById("aiTutorMessages").replaceChildren();
+      addChatMessage("assistant", "New conversation started. I’m A⁺7.2—ask me about this website or any other subject.");
+      document.getElementById("aiTutorHistory").hidden = true;
+    });
+    document.getElementById("aiTutorHistoryToggle").addEventListener("click", () => {
+      const panel = document.getElementById("aiTutorHistory");
+      panel.hidden = !panel.hidden;
+      if (!panel.hidden) renderHistory();
+    });
+    document.getElementById("aiTutorAutoVoice").addEventListener("change", event => {
+      autoVoice = event.target.checked;
+      document.getElementById("aiTutorVoiceStatus").textContent = autoVoice ? "Automatic spoken answers enabled." : "Automatic spoken answers disabled.";
+    });
+    document.getElementById("aiTutorMic").addEventListener("click", startVoiceInput);
+    document.getElementById("aiTutorAttach").addEventListener("click", () => document.getElementById("aiTutorFile").click());
+    document.getElementById("aiTutorFile").addEventListener("change", event => {
+      const file = event.target.files && event.target.files[0];
+      if (!file) return;
+      if (!["image/png", "image/jpeg", "image/webp"].includes(file.type) || file.size > 4 * 1024 * 1024) {
+        document.getElementById("aiTutorStatus").textContent = "Choose a PNG, JPG or WebP image smaller than 4 MB.";
+        event.target.value = "";
+        return;
+      }
+      const reader = new FileReader();
+      reader.onload = () => {
+        pendingImageData = String(reader.result || "");
+        document.getElementById("aiTutorPreviewImage").src = pendingImageData;
+        document.getElementById("aiTutorImagePreview").hidden = false;
+      };
+      reader.readAsDataURL(file);
+    });
+    document.getElementById("aiTutorRemoveImage").addEventListener("click", () => {
+      pendingImageData = "";
+      document.getElementById("aiTutorFile").value = "";
+      document.getElementById("aiTutorImagePreview").hidden = true;
+    });
     document.getElementById("aiTutorForm").addEventListener("submit", event => {
       event.preventDefault();
-      askTutor(document.getElementById("aiTutorInput").value);
+      askTutor(document.getElementById("aiTutorInput").value, pendingImageData, false);
     });
     document.querySelectorAll(".ai-tutor-chips button").forEach(button => {
-      button.addEventListener("click", () => askTutor(button.dataset.prompt));
+      button.addEventListener("click", () => askTutor(button.dataset.prompt, "", false));
     });
     document.addEventListener("keydown", event => { if (event.key === "Escape") closeTutor(); });
+    renderHistory();
   }
 
   function refresh() {
