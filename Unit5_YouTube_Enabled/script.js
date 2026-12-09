@@ -1360,6 +1360,8 @@ function nextTimedQuestion() {
   document.getElementById("timed-feedback").innerHTML = "You have finished all 24 timed questions. Continue with the short-answer section below.";
   document.getElementById("timed-next-button").disabled = true;
   document.getElementById("timed-next-button").textContent = "Completed";
+  document.getElementById("timed-part-label").textContent = "PART E — SHORT ANSWER";
+  document.getElementById("timed-progress-label").textContent = "QUESTION 25 OF 30";
   document.getElementById("short-answer-section").hidden = false;
   document.getElementById("short-answer-section").scrollIntoView({ behavior: "smooth", block: "start" });
 
