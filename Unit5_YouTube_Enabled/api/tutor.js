@@ -53,8 +53,8 @@ module.exports = async function handler(req, res) {
     let userMessages = messages;
     if (imageData) {
       const match = imageData.match(/^data:(image\/(?:png|jpeg|webp));base64,([A-Za-z0-9+/=]+)$/);
-      if (!match || imageData.length > 5_700_000) {
-        return res.status(400).json({ error: "The image must be a PNG, JPG or WebP file smaller than 4 MB." });
+      if (!match || imageData.length > 3_700_000) {
+        return res.status(400).json({ error: "The image must be a PNG, JPG or WebP file smaller than 2.5 MB." });
       }
       const last = messages[messages.length - 1];
       userMessages = messages.slice(0, -1).concat([{
