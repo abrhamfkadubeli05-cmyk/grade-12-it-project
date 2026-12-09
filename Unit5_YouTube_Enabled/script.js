@@ -254,7 +254,7 @@ const slides = [
     group: "5.2 SOFTWARE",
     title: "Malware, data loss and safe troubleshooting",
     lead: "The textbook highlights viruses and worms as examples of malicious software. Malware can disrupt applications, damage files, slow a computer or expose private information.",
-    image: "media/images/5.2.4.jpg",
+    image: "media/images/5.2.4.png",
     video: "media/videos/5.2.4.mp4",
     blocks: [
       {
