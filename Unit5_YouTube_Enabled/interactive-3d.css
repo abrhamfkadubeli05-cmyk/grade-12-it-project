@@ -414,3 +414,12 @@ body{background:var(--dash-bg);color:#eef5ff}
   text-align:center;margin:14px auto 0;color:#c6ddff;
   font:700 11px Manrope,sans-serif;letter-spacing:1.4px;text-shadow:0 0 10px rgba(50,190,255,.35)
 }
+
+
+.system-ready{
+  display:inline-flex;align-items:center;gap:7px;padding:7px 11px;
+  border:1px solid rgba(30,211,143,.34);border-radius:999px;
+  background:rgba(18,164,112,.12);color:#8ff4c6;
+  font:700 10px 'DM Sans',sans-serif;letter-spacing:.2px;
+}
+.system-ready i{width:7px;height:7px;border-radius:50%;background:#18d98b;box-shadow:0 0 10px rgba(24,217,139,.7)}
