@@ -115,3 +115,22 @@
 .ai-image-preview button{position:absolute;top:4px;left:92px;border:0;border-radius:50%;width:22px;height:22px;background:#ca0f76;color:#fff;cursor:pointer}
 @media(max-width:600px){.ai-tutor-window.expanded{width:calc(100vw - 12px);height:calc(100dvh - 82px);right:6px;bottom:70px}.ai-tutor-window{right:8px;bottom:70px;height:min(620px,calc(100dvh - 84px));width:calc(100vw - 16px)}}
 @media(prefers-reduced-motion:reduce){.ai-tutor-launch,.ai-tutor-window{scroll-behavior:auto}}
+
+
+/* Realistic self-running CPU fan demonstration for hardware maintenance */
+.it3d-fan-unit{position:absolute;z-index:4;left:50%;top:50%;width:154px;height:154px;transform:translate(-50%,-50%);display:grid;place-items:center;filter:drop-shadow(0 12px 18px rgba(15,65,100,.22))}
+.it3d-fan-housing{position:relative;width:132px;height:132px;border:9px solid #526f86;border-radius:24px;background:linear-gradient(145deg,#eaf5fb,#7896aa 48%,#253e56);box-shadow:inset 0 0 0 4px #d9e9f2,0 0 22px rgba(55,157,220,.28);display:grid;place-items:center}
+.it3d-fan-housing:before{content:"";position:absolute;inset:8px;border:2px solid #b7d9eb;border-radius:17px;opacity:.8}
+.it3d-fan-blades{position:relative;width:92px;height:92px;border-radius:50%;background:radial-gradient(circle,#d8eaf5 0 10%,#52758e 11% 15%,#193d59 16% 100%);animation:cpuFanSpin .72s linear infinite;transform-origin:center;box-shadow:0 0 18px #65c9ff66}
+.it3d-fan-blades i{position:absolute;left:50%;top:50%;width:25px;height:42px;margin:-39px 0 0 -12px;border-radius:80% 18% 75% 20%;transform-origin:50% 39px;background:linear-gradient(145deg,#dff7ff,#65a9cc 60%,#2d5c7a);border:1px solid #e5f8ff;box-shadow:inset -3px -3px 7px #17415d88}
+.it3d-fan-blades i:nth-child(2){transform:rotate(90deg)}.it3d-fan-blades i:nth-child(3){transform:rotate(180deg)}.it3d-fan-blades i:nth-child(4){transform:rotate(270deg)}
+.it3d-fan-hub{position:absolute;z-index:2;width:22px;height:22px;border:3px solid #e7f8ff;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff,#78b9d9 45%,#244e6a);box-shadow:0 0 12px #8bdcff}
+.it3d-fan-label{position:absolute;bottom:-17px;left:50%;transform:translateX(-50%);white-space:nowrap;padding:4px 7px;border-radius:5px;background:#123b5b;color:#eaf8ff;font:800 8px Manrope,sans-serif;letter-spacing:1px}
+@keyframes cpuFanSpin{to{transform:rotate(360deg)}}
+.it3d-airflow{position:absolute;z-index:2;left:calc(50% + 58px);width:48px;height:3px;border-radius:4px;background:repeating-linear-gradient(90deg,#42bde9 0 7px,transparent 7px 12px);filter:drop-shadow(0 0 4px #4fcaff);animation:airFlowMove 1.05s linear infinite}
+.it3d-airflow.air-one{top:34%}.it3d-airflow.air-two{top:50%;animation-delay:.25s}.it3d-airflow.air-three{top:66%;animation-delay:.5s}
+@keyframes airFlowMove{from{transform:translateX(-12px);opacity:.25}to{transform:translateX(24px);opacity:1}}
+.it3d-dust{position:absolute;z-index:3;width:5px;height:5px;border-radius:50%;background:#a9a29a;box-shadow:0 0 5px #8f887f;animation:dustDrift 3.2s ease-in-out infinite}
+.it3d-dust.dust-one{left:15%;top:29%}.it3d-dust.dust-two{left:22%;top:70%;animation-delay:.8s}.it3d-dust.dust-three{left:35%;top:17%;animation-delay:1.5s}
+@keyframes dustDrift{0%,100%{transform:translate(0,0);opacity:.25}50%{transform:translate(24px,-9px);opacity:1}}
+@media(prefers-reduced-motion:reduce){.it3d-fan-blades,.it3d-airflow,.it3d-dust{animation:none!important}}
