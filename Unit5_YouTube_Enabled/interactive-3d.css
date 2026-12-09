@@ -423,3 +423,121 @@ body{background:var(--dash-bg);color:#eef5ff}
   font:700 10px 'DM Sans',sans-serif;letter-spacing:.2px;
 }
 .system-ready i{width:7px;height:7px;border-radius:50%;background:#18d98b;box-shadow:0 0 10px rgba(24,217,139,.7)}
+
+
+/* Light lesson cards (the original content palette) inside the darker dashboard shell. */
+body{background:#f3f7fb;color:#12243a}
+.main{background:#f3f7fb}
+.toolbar{
+  background:#fff;border-bottom:1px solid #dce7f1;box-shadow:0 5px 18px rgba(23,60,91,.06);
+  padding-right:350px;color:#12243a;
+}
+.toolbar .eyebrow{color:#1677d2}
+.toolbar strong{color:#12243a}
+.tool-btn{background:#fff;border-color:#dce7f1;color:#12243a}
+.content{background:transparent}
+#slide{
+  background:#fff!important;color:#12243a!important;
+  border:1px solid #dce7f1!important;
+  box-shadow:0 8px 30px rgba(23,60,91,.08)!important;
+}
+#slide:before,#slide:after{display:none!important;animation:none!important}
+#slide h2{color:#12243a!important}
+#slide .lead{color:#53677d!important}
+#slide .section-kicker{color:#1677d2!important}
+#slide .teaching-explanation{
+  background:#eef7ff!important;border-left:4px solid #3197e8!important;
+  color:#244a6c!important;
+}
+#slide .teaching-explanation>strong{color:#244a6c!important}
+#slide .teaching-explanation p{color:#244a6c!important}
+#slide .content-card,#slide .info-card{
+  background:#fff!important;border-color:#dce7f1!important;
+}
+#slide .content-card h3,#slide .info-card h3{color:#12243a!important}
+#slide .content-card p,#slide .content-card li,#slide .info-card p,#slide .info-card li{color:#52667b!important}
+#slide .callout{background:#eef7ff!important;color:#244a6c!important}
+#slide .reference{color:#7b8d9d!important;border-color:#dce7f1!important}
+#slide .assessment-section{background:#fff;color:#12243a}
+#slide .assessment-intro,#slide .assessment-note{color:#52667b}
+#slide .assessment-section h3,#slide .assessment-question label{color:#12243a}
+#slide .timed-question-card{background:#f7fbff;border-color:#dce7f1;color:#12243a}
+#slide .timed-question-card h3{color:#12243a}
+#slide .timed-choice{background:#fff;border-color:#dce7f1;color:#344b60}
+#slide .timed-select,#slide .timed-text-input,#slide .assessment-question textarea{background:#fff;color:#12243a;border-color:#cbdbe8}
+#slide .media-grid{margin:14px 0 22px;gap:14px}
+#slide .media-grid-single{grid-template-columns:minmax(0,1fr)}
+#slide .media-slot{
+  background:#fff;border:1px solid #dce7f1;border-radius:14px;
+  min-height:170px;box-shadow:0 6px 18px rgba(23,60,91,.06);
+}
+#slide .media-slot .slot-label{background:#edf6fd;color:#47708f}
+#slide .media-slot img,#slide .media-slot video{
+  width:100%;height:clamp(190px,27vw,320px);max-height:320px;
+  object-fit:cover;background:#e8eef4;
+}
+#slide .media-hint{color:#58728a}
+#slide .student-name-list{background:linear-gradient(135deg,#f6f8ff,#e9efff)}
+#slide .member-row{grid-template-columns:54px minmax(150px,1fr) 68px minmax(60px,1fr) 34px}
+#slide .member-id{
+  color:#58749c;font:700 11px 'DM Sans',sans-serif;
+  white-space:nowrap;text-align:center;
+}
+#slide .member-user-icon i,#slide .member-user-icon b{background:#557bc9}
+.toolbar .system-ready{color:#158b62;background:#edfff7;border-color:#b9efd9}
+.toolbar .system-ready i{background:#18b978}
+.ai-model-picker{display:block;padding:3px 11px 8px;flex:0 0 auto}
+.ai-model-heading{display:block;color:#d5e9ff;font:700 11px 'DM Sans',sans-serif;margin:2px 0 6px}
+.ai-model-select{
+  appearance:none;width:100%;min-height:40px;padding:9px 36px 9px 12px;
+  border:1px solid rgba(82,179,255,.55);border-radius:10px;
+  color:#f6f8ff;font:700 11px 'DM Sans',sans-serif;
+  background-color:#142b69;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%237deaff' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+  background-repeat:no-repeat;background-position:right 12px center;cursor:pointer;
+}
+.ai-model-select:focus{outline:2px solid #35d7ff;outline-offset:2px}
+.ai-model-select option{background:#101d50;color:#fff}
+.assessment-question-nav{
+  margin:14px 0 20px;padding:14px 16px;
+  border:1px solid #cfdff0;border-radius:15px;
+  background:linear-gradient(135deg,#f8fbff,#edf5ff);
+  box-shadow:0 5px 16px rgba(24,73,120,.06);
+}
+.assessment-question-nav header{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;color:#17324f}
+.assessment-question-nav header b{font:800 15px Manrope,sans-serif}
+.assessment-question-nav header span{
+  border:1px solid #b9d7f4;border-radius:99px;padding:5px 10px;
+  color:#1769b1;background:#fff;font:800 11px 'DM Sans',sans-serif;
+}
+.assessment-question-grid{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:7px}
+.assessment-question-number{
+  height:34px;border:1px solid #d4e1f0;border-radius:9px;
+  background:#fff;color:#274967;font:800 12px Manrope,sans-serif;
+  cursor:pointer;transition:background .14s ease,border-color .14s ease;
+}
+.assessment-question-number:hover{background:#e6f5ff;border-color:#4baee8}
+.assessment-question-number.active{
+  color:#fff;background:linear-gradient(120deg,#1688d4,#3453df);
+  border-color:#178ed8;box-shadow:0 3px 10px rgba(28,115,210,.22);
+}
+@media(max-width:1250px){
+  .toolbar{padding-right:330px}
+}
+@media(max-width:980px){
+  .toolbar{padding-right:22px}
+  #slide .media-slot img,#slide .media-slot video{height:240px}
+  .assessment-question-grid{grid-template-columns:repeat(6,minmax(0,1fr))}
+  #slide .member-row{grid-template-columns:44px minmax(120px,1fr) 60px 32px}
+  #slide .member-line{display:none}
+}
+@media(max-width:720px){
+  .assessment-question-nav{padding:10px}
+  .assessment-question-grid{grid-template-columns:repeat(5,minmax(0,1fr));gap:5px}
+  .assessment-question-number{height:32px}
+  #slide .member-row{grid-template-columns:40px minmax(0,1fr) 54px 30px;gap:8px}
+  #slide .member-id{font-size:10px}
+}
+@media(prefers-reduced-motion:reduce){
+  .assessment-question-number{transition:none!important}
+}
