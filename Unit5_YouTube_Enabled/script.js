@@ -1182,7 +1182,20 @@ function buildAssessment() {
     </div>
   `).join("");
 
+  const questionNavigator = `
+    <nav class="assessment-question-nav" aria-label="Question navigation">
+      <header><b>Question Navigator</b><span id="assessmentQuestionCount">1 / 30</span></header>
+      <div class="assessment-question-grid">
+        ${Array.from({ length: 30 }, (_, index) => `
+          <button type="button" class="assessment-question-number${index === 0 ? " active" : ""}"
+            data-question="${index + 1}" onclick="goToQuestion(${index + 1})"
+            aria-label="Go to question ${index + 1}">${index + 1}</button>
+        `).join("")}
+      </div>
+    </nav>`;
+
   return `
+    ${questionNavigator}
     <div class="assessment-intro">
       <b>Timed Knowledge Check:</b> You will see one question at a time. Each question has 30 seconds. When time reaches zero, the correct answer appears automatically. Select Next Question to continue. There are 24 timed objective questions, followed by 6 short-answer questions for teacher review.
     </div>
@@ -1406,6 +1419,7 @@ function buildNamesPage() {
           <li class="member-row">
             <span class="member-index">${String(index + 1).padStart(2, "0")}</span>
             <span class="member-name">${esc(member.name)}</span>
+            <span class="member-id">ID: ${esc(String(member.number).replace(/^ID:\\s*/, ""))}</span>
             <span class="member-line" aria-hidden="true"><i style="width:${accentLengths[index]}%"></i></span>
             <span class="member-user-icon" role="img" aria-label="Group member"><i></i><b></b></span>
           </li>
@@ -1437,6 +1451,8 @@ function buildSlide(s, i) {
     <h2>${esc(s.title)}</h2>
 
     <p class="lead">${esc(s.lead || "")}</p>
+
+    ${buildMedia(s)}
 
     <div class="teaching-explanation">
       <strong>SLIDE EXPLANATION</strong>
@@ -1475,8 +1491,6 @@ function buildSlide(s, i) {
         ${esc(s.extra)}
       </div>`;
   }
-
-  html += buildMedia(s);
 
   html += `
     <div class="reference">
@@ -1557,13 +1571,13 @@ function move(d) {
 }
 
 function updateQuestionNavigator(activeNumber) {
-  document.querySelectorAll(".question-number").forEach(button => {
+  document.querySelectorAll(".assessment-question-number").forEach(button => {
     const active = Number(button.dataset.question) === Number(activeNumber);
     button.classList.toggle("active", active);
     if (active) button.setAttribute("aria-current", "step");
     else button.removeAttribute("aria-current");
   });
-  const label = document.getElementById("questionNavCount");
+  const label = document.getElementById("assessmentQuestionCount");
   if (label) label.textContent = `${activeNumber || 1} / 30`;
 }
 
@@ -1571,18 +1585,26 @@ function goToQuestion(number) {
   const questionNumber = Math.max(1, Math.min(30, Number(number) || 1));
   const reviewIndex = slides.findIndex(item => item.assessment);
   if (reviewIndex < 0) return;
-  go(reviewIndex);
+
+  if (current !== reviewIndex) go(reviewIndex);
 
   if (questionNumber <= 24) {
     timedQuestionIndex = questionNumber - 1;
     renderTimedQuestion();
+    document.getElementById("timed-part-label").textContent = getTimedQuestions()[timedQuestionIndex].part;
+    document.getElementById("timed-progress-label").textContent = `QUESTION ${questionNumber} OF 30`;
     document.querySelector(".timed-quiz-section")?.scrollIntoView({ behavior: "smooth", block: "start" });
   } else {
     clearInterval(timedQuestionInterval);
+    timedQuestionLocked = true;
     const shortIndex = questionNumber - 25;
     const shortSection = document.getElementById("short-answer-section");
     if (shortSection) shortSection.hidden = false;
-    document.getElementById(`short-${shortIndex}`)?.scrollIntoView({ behavior: "smooth", block: "center" });
+    document.getElementById("timed-part-label").textContent = "PART E — SHORT ANSWER";
+    document.getElementById("timed-progress-label").textContent = `QUESTION ${questionNumber} OF 30`;
+    const selected = document.getElementById(`short-${shortIndex}`);
+    selected?.scrollIntoView({ behavior: "smooth", block: "center" });
+    selected?.focus({ preventScroll: true });
   }
   updateQuestionNavigator(questionNumber);
 }
