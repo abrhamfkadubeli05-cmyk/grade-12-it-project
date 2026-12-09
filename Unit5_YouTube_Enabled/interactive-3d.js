@@ -586,8 +586,8 @@
     document.getElementById("aiTutorFile").addEventListener("change", event => {
       const file = event.target.files && event.target.files[0];
       if (!file) return;
-      if (!["image/png", "image/jpeg", "image/webp"].includes(file.type) || file.size > 4 * 1024 * 1024) {
-        document.getElementById("aiTutorStatus").textContent = "Choose a PNG, JPG or WebP image smaller than 4 MB.";
+      if (!["image/png", "image/jpeg", "image/webp"].includes(file.type) || file.size > 2.5 * 1024 * 1024) {
+        document.getElementById("aiTutorStatus").textContent = "Choose a PNG, JPG or WebP image smaller than 2.5 MB.";
         event.target.value = "";
         return;
       }
