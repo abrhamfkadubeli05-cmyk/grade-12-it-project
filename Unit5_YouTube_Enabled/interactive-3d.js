@@ -238,19 +238,31 @@
   }
 
   function tutorHtml() {
+    const questionButtons = Array.from({ length: 30 }, (_, index) =>
+      '<button class="question-number' + (index === 0 ? ' active' : '') + '" type="button" data-question="' + (index + 1) + '" onclick="goToQuestion(' + (index + 1) + ')" aria-label="Open question ' + (index + 1) + '">' + (index + 1) + '</button>'
+    ).join("");
     return '<button type="button" class="ai-tutor-launch" id="aiTutorLaunch" aria-expanded="false"><span class="a-plus-mark">A<sup>+</sup></span><span>A⁺7.2</span></button>' +
-      '<section class="ai-tutor-window" id="aiTutorWindow" aria-label="A plus 7.2 AI assistant" aria-hidden="true">' +
+      '<section class="ai-tutor-window open" id="aiTutorWindow" aria-label="A plus 7.2 AI assistant" aria-hidden="false">' +
       '<header class="ai-tutor-header">' +
-        '<div class="ai-tutor-brand"><div class="ai-tutor-avatar"><span class="a-plus-mark">A<sup>+</sup></span></div><div><b>A⁺7.2</b><small>AI learning companion</small></div></div>' +
+        '<div class="ai-tutor-brand"><div class="ai-tutor-avatar"><span class="a-plus-mark">A<sup>+</sup></span></div><div><b>A⁺7.2 <em class="ai-recommended">Recommended</em></b><small>Your IT Learning Assistant</small></div></div>' +
         '<div class="ai-tutor-head-actions"><button class="ai-head-btn" id="aiTutorNew" type="button" title="New chat" aria-label="New chat">＋</button><button class="ai-head-btn" id="aiTutorHistoryToggle" type="button" title="Chat history" aria-label="Chat history">◷</button><button class="ai-head-btn" id="aiTutorExpand" type="button" title="Expand chat" aria-label="Expand chat">⤢</button><button class="ai-tutor-close" id="aiTutorClose" type="button" aria-label="Close assistant">×</button></div>' +
       '</header>' +
+      '<button class="ai-about-lesson" id="aiTutorAbout" type="button"><span>ⓘ</span> About This Lesson <b>›</b></button>' +
+      '<div class="ai-model-picker"><div class="ai-model-heading">Choose AI Model</div><div class="ai-model-grid">' +
+        '<button class="ai-model-option selected" type="button" data-ai-model="aplus" aria-pressed="true"><b>A⁺7.2</b><small>Recommended</small></button>' +
+        '<button class="ai-model-option" type="button" data-ai-model="gpt" aria-pressed="false"><b>◎ GPT-4o</b><small>OpenAI · not connected</small></button>' +
+        '<button class="ai-model-option" type="button" data-ai-model="claude" aria-pressed="false"><b>✳ Claude</b><small>Anthropic · not connected</small></button>' +
+        '<button class="ai-model-option" type="button" data-ai-model="gemini" aria-pressed="false"><b>✦ Gemini</b><small>Google · not connected</small></button>' +
+      '</div></div>' +
       '<div class="ai-history-panel" id="aiTutorHistory" hidden><div class="ai-history-title">Recent conversations</div><div id="aiTutorHistoryList"></div></div>' +
       '<div class="ai-tutor-messages" id="aiTutorMessages"><div class="ai-msg assistant"><div class="ai-msg-text">Hello! I’m A⁺7.2. I know the lessons and learning materials on this website, and you can also ask me about other subjects. What would you like to explore?</div></div></div>' +
-      '<div class="ai-tutor-chips"><button type="button" data-prompt="Explain the current slide in simple words.">Explain this slide</button><button type="button" data-prompt="Give me a practical example of this topic.">Give an example</button><button type="button" data-prompt="Quiz me on this topic and check my answers.">Quiz me</button></div>' +
-      '<div class="ai-tutor-voicebar"><span id="aiTutorVoiceStatus">Voice ready when you are</span><label class="ai-auto-voice"><input type="checkbox" id="aiTutorAutoVoice"> Auto-read answers</label></div>' +
+      '<div class="ai-tutor-chips"><button type="button" data-prompt="Explain the current slide in simple words.">Explain this slide</button><button type="button" data-prompt="Give me a practical example of this topic.">Give an example</button></div>' +
+      '<div class="ai-tutor-voicebar"><span id="aiTutorVoiceStatus">Voice ready</span><label class="ai-auto-voice"><input type="checkbox" id="aiTutorAutoVoice"> Auto-read</label></div>' +
       '<div class="ai-image-preview" id="aiTutorImagePreview" hidden><img id="aiTutorPreviewImage" alt="Selected attachment"><button type="button" id="aiTutorRemoveImage" aria-label="Remove image">×</button></div>' +
-      '<form class="ai-tutor-compose" id="aiTutorForm"><input id="aiTutorFile" type="file" accept="image/png,image/jpeg,image/webp" hidden><button type="button" class="ai-compose-tool" id="aiTutorAttach" title="Attach an image" aria-label="Attach an image">＋</button><textarea id="aiTutorInput" rows="1" maxlength="3000" placeholder="Ask A⁺7.2 anything..." aria-label="Ask A plus 7.2"></textarea><button type="button" class="ai-compose-tool ai-mic-btn" id="aiTutorMic" title="Speak your question" aria-label="Speak your question">🎙</button><button type="submit" class="ai-tutor-send" id="aiTutorSend" aria-label="Send message">↑</button></form>' +
-      '<div class="ai-tutor-status" id="aiTutorStatus">Answers can use this website’s content or general knowledge. Avoid sharing private information.</div></section>';
+      '<div class="ai-tutor-compose"><input id="aiTutorFile" type="file" accept="image/png,image/jpeg,image/webp" hidden><button type="button" class="ai-compose-tool" id="aiTutorAttach" title="Attach an image" aria-label="Attach an image">＋</button><textarea id="aiTutorInput" rows="1" maxlength="3000" placeholder="Ask A⁺7.2 anything..." aria-label="Ask A plus 7.2"></textarea><button type="button" class="ai-compose-tool ai-mic-btn" id="aiTutorMic" title="Speak your question" aria-label="Speak your question">🎙</button><button type="button" class="ai-tutor-send" id="aiTutorSend" aria-label="Send message">↑</button></div>' +
+      '<div class="ai-tutor-status" id="aiTutorStatus">A⁺7.2 is active. Other model providers are displayed but are not connected.</div>' +
+      '<section class="question-nav-widget" aria-label="Question navigator"><header><b>☷ Question Navigator</b><span id="questionNavCount">1 / 30</span></header><div class="question-number-grid">' + questionButtons + '</div></section>' +
+      '</section>';
   }
 
   const chatHistory = [];
@@ -539,14 +551,17 @@
   }
 
   function initTutor() {
-    if (document.getElementById("aiTutorLaunch")) return;
+    if (document.getElementById("aiTutorWindow")) return;
     document.body.insertAdjacentHTML("beforeend", tutorHtml());
     const toggle = document.getElementById("aiTutorLaunch");
     const windowEl = document.getElementById("aiTutorWindow");
+    toggle.style.display = "none";
+    toggle.setAttribute("aria-expanded", "true");
     function closeTutor() {
       windowEl.classList.remove("open");
       windowEl.setAttribute("aria-hidden", "true");
       toggle.setAttribute("aria-expanded", "false");
+      toggle.style.display = "flex";
       window.speechSynthesis?.cancel();
       speaking = false;
     }
@@ -555,9 +570,28 @@
       const isOpen = windowEl.classList.contains("open");
       windowEl.setAttribute("aria-hidden", String(!isOpen));
       toggle.setAttribute("aria-expanded", String(isOpen));
+      toggle.style.display = isOpen ? "none" : "flex";
       if (isOpen) document.getElementById("aiTutorInput").focus();
     });
     document.getElementById("aiTutorClose").addEventListener("click", closeTutor);
+    document.getElementById("aiTutorAbout").addEventListener("click", () => {
+      const lessonTitle = document.getElementById("topTitle")?.textContent || "the current Grade 12 IT lesson";
+      askTutor("Give me an overview of " + lessonTitle + " using the lesson content on this website.", "", false);
+    });
+    document.querySelectorAll("[data-ai-model]").forEach(button => {
+      button.addEventListener("click", () => {
+        const model = button.dataset.aiModel;
+        if (model !== "aplus") {
+          document.getElementById("aiTutorStatus").textContent = button.querySelector("b").textContent.trim() + " is shown as a model option, but its provider is not connected. A⁺7.2 remains the active assistant.";
+          return;
+        }
+        document.querySelectorAll("[data-ai-model]").forEach(option => {
+          option.classList.toggle("selected", option === button);
+          option.setAttribute("aria-pressed", String(option === button));
+        });
+        document.getElementById("aiTutorStatus").textContent = "A⁺7.2 is selected and ready.";
+      });
+    });
     document.getElementById("aiTutorExpand").addEventListener("click", event => {
       windowEl.classList.toggle("expanded");
       const expanded = windowEl.classList.contains("expanded");
@@ -605,13 +639,19 @@
       document.getElementById("aiTutorFile").value = "";
       document.getElementById("aiTutorImagePreview").hidden = true;
     });
-    document.getElementById("aiTutorForm").addEventListener("submit", event => {
-      event.preventDefault();
+    document.getElementById("aiTutorSend").addEventListener("click", () => {
       askTutor(document.getElementById("aiTutorInput").value, pendingImageData, false);
+    });
+    document.getElementById("aiTutorInput").addEventListener("keydown", event => {
+      if (event.key === "Enter" && !event.shiftKey) {
+        event.preventDefault();
+        askTutor(document.getElementById("aiTutorInput").value, pendingImageData, false);
+      }
     });
     document.querySelectorAll(".ai-tutor-chips button").forEach(button => {
       button.addEventListener("click", () => askTutor(button.dataset.prompt, "", false));
     });
+    window.updateQuestionNavigator?.(1);
     document.addEventListener("keydown", event => { if (event.key === "Escape") closeTutor(); });
     renderHistory();
   }
