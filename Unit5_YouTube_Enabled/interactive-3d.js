@@ -1,76 +1,145 @@
-/* Interactive 3D learning lab — no external libraries; works offline. */
+/* Context-sensitive interactive 3D lesson scenes and an AI study tutor. */
 (() => {
   const slide = document.getElementById("slide");
   if (!slide) return;
 
-  let sceneReady = false;
-  let autoRotate = true;
-  let rotationX = -18;
-  let rotationY = -28;
+  const topics = {
+    software: {
+      title: "How software becomes ready to use",
+      description: "Explore a simplified installer model. Setup checks the source, copies program files and completes installation.",
+      mark: "APP", face: "INSTALLER", tags: ["SETUP FILE", "VERIFY SOURCE", "READY"],
+      detail: [
+        "Installer: the setup program places application files and required components on the device.",
+        "Verification: check the publisher and download source before running an installer.",
+        "Completion: launch the application after setup and verify that it works."
+      ]
+    },
+    troubleshoot: {
+      title: "Find the cause before applying a fix",
+      description: "Explore a diagnostic scene representing symptoms, testing and a verified solution. A warning does not always reveal the root cause.",
+      mark: "FIX", face: "DIAGNOSTICS", tags: ["SYMPTOM", "TEST CAUSE", "VERIFY"],
+      detail: [
+        "Symptom: record what the user sees, such as a frozen application or error message.",
+        "Test: change one variable at a time and use evidence to test a likely cause.",
+        "Verify: confirm the problem is solved and document the repair."
+      ]
+    },
+    tools: {
+      title: "Keep the computer healthy",
+      description: "Explore system maintenance concepts such as storage cleanup, drive optimization and system checks.",
+      mark: "DISK", face: "SYSTEM TOOLS", tags: ["SCAN", "CLEAN UP", "OPTIMIZE"],
+      detail: [
+        "Scan: diagnostic utilities inspect storage or system files for selected problems.",
+        "Cleanup: storage tools can remove selected temporary and unnecessary files.",
+        "Optimize: Windows Optimize Drives applies the appropriate optimization for the drive type."
+      ]
+    },
+    network: {
+      title: "How devices communicate on a network",
+      description: "Explore a router, connected computers and data links. Select network nodes to learn their roles.",
+      mark: "LAN", face: "ROUTER", tags: ["COMPUTER", "ROUTER", "SERVER"],
+      detail: [
+        "Computer: an endpoint sends and receives data through its network adapter.",
+        "Router: a router forwards packets between different networks.",
+        "Server: a server provides shared resources or services to client devices."
+      ]
+    },
+    hardware: {
+      title: "Inspect and test physical connections",
+      description: "Explore a network cable, modular connector and cable tester. A network fault can have a physical cause.",
+      mark: "RJ45", face: "CABLE TEST", tags: ["CONNECTOR", "PIN ORDER", "TEST"],
+      detail: [
+        "Connector: an RJ45-style modular plug terminates a twisted-pair Ethernet cable.",
+        "Wiring: the conductors must follow the selected wiring standard and correct pin order.",
+        "Cable tester: testing both ends can reveal open, shorted, crossed or miswired conductors."
+      ]
+    },
+    overview: {
+      title: "Explore the computer system",
+      description: "Rotate the model and select a component to connect this unit's maintenance topics to real computer hardware.",
+      mark: "IT", face: "SYSTEM UNIT", tags: ["CPU", "NETWORK", "STORAGE"],
+      detail: [
+        "CPU: the processor executes instructions and performs calculations.",
+        "Network: the network adapter connects the computer to wired or wireless networks.",
+        "Storage: an SSD or hard drive stores the operating system, applications and user files."
+      ]
+    }
+  };
+
+  let activeTopic = "";
+  let rotX = -17;
+  let rotY = -25;
   let dragging = false;
   let lastX = 0;
   let lastY = 0;
-  let frame = 0;
+  let autoRotate = true;
+  let raf = 0;
+  let previousFrame = 0;
 
-  function setObjectRotation() {
-    const object = document.getElementById("it3dObject");
-    if (object) object.style.transform = `rotateX(${rotationX}deg) rotateY(${rotationY}deg)`;
+  function detectTopic() {
+    const label = (slide.querySelector(".section-kicker")?.textContent || "").toUpperCase();
+    if (label.includes("5.1 SOFTWARE")) return "software";
+    if (label.includes("5.2 SOFTWARE")) return "troubleshoot";
+    if (label.includes("5.3 SYSTEM TOOLS")) return "tools";
+    if (label.includes("5.4 NETWORK")) return "network";
+    if (label.includes("5.5 HARDWARE")) return "hardware";
+    if (label.includes("START")) return "overview";
+    return "";
   }
 
-  function mountScene() {
-    const intro = slide.querySelector(".section-kicker");
-    const lead = slide.querySelector(".lead");
-    if (!intro || !lead || !intro.textContent.includes("START") || slide.querySelector(".it3d-panel")) return;
+  function decorations(topic) {
+    if (topic === "software") return '<span class="it3d-token t1">INSTALL.EXE</span><span class="it3d-token t2">VERIFY</span><span class="it3d-token t3">APP READY</span><span class="it3d-token t2">SETUP</span>';
+    if (topic === "troubleshoot") return '<span class="it3d-alert">!</span><span class="it3d-gear">⚙</span><span class="it3d-token t1">ERROR</span><span class="it3d-token t2">DIAGNOSE</span><span class="it3d-token t3">RESOLVED</span>';
+    if (topic === "tools") return '<span class="it3d-disk"></span><span class="it3d-gear">⚙</span><span class="it3d-toolbadge">SCAN · CLEAN · OPTIMIZE</span><span class="it3d-token t2">SYSTEM CHECK</span>';
+    if (topic === "network") return '<span class="it3d-link l1"></span><span class="it3d-link l2"></span><span class="it3d-link l3"></span><span class="it3d-device d1">PC 01</span><span class="it3d-device d2">PC 02</span><span class="it3d-device d3">SERVER</span><span class="it3d-device d4">WAN</span>';
+    if (topic === "hardware") return '<span class="it3d-cable"></span><span class="it3d-plug"></span><span class="it3d-tester">CABLE TESTER</span>';
+    return '<span class="it3d-token t1">CPU</span><span class="it3d-token t2">NETWORK</span><span class="it3d-token t3">STORAGE</span>';
+  }
 
-    const panel = document.createElement("section");
-    panel.className = "it3d-panel";
-    panel.setAttribute("aria-label", "Interactive three-dimensional computer maintenance model");
-    panel.innerHTML = `
-      <div class="it3d-heading">
-        <strong>INTERACTIVE 3D MAINTENANCE LAB</strong>
-        <span>Drag the model · Select a network node · Explore the hardware</span>
-      </div>
-      <div class="it3d-layout">
-        <div class="it3d-stage" id="it3dStage" aria-label="Draggable 3D computer server model">
-          <div class="it3d-grid"></div><div class="it3d-orbit"></div><div class="it3d-orbit orbit-two"></div>
-          <div class="it3d-object it3d-floating" id="it3dObject">
-            <div class="it3d-face it3d-front">
-              <span class="it3d-face-label">SYSTEM UNIT</span>
-              <div class="it3d-face-screen"><b>IT</b></div>
-              <div class="it3d-leds"><i></i><i></i><i></i><span class="it3d-face-label">ONLINE</span></div>
-            </div>
-            <div class="it3d-face it3d-back"><span class="it3d-face-label">REAR I/O</span><div class="it3d-vent"><i></i><i></i><i></i><i></i><i></i><i></i></div></div>
-            <div class="it3d-face it3d-right"><span class="it3d-face-label">COOLING</span><div class="it3d-vent"><i></i><i></i><i></i><i></i><i></i></div></div>
-            <div class="it3d-face it3d-left"><span class="it3d-face-label">STORAGE</span><b>SSD</b></div>
-            <div class="it3d-face it3d-top"><span class="it3d-face-label">PROCESSING</span></div>
-            <div class="it3d-face it3d-bottom"><span class="it3d-face-label">POWER</span></div>
-          </div>
-          <button class="it3d-node node-a" type="button" data-detail="CPU: the processor executes instructions and performs calculations." aria-label="Learn about the processor">CPU</button>
-          <button class="it3d-node node-b" type="button" data-detail="Network: the network adapter connects the computer to wired or wireless networks." aria-label="Learn about network connections">N</button>
-          <button class="it3d-node node-c" type="button" data-detail="Storage: an SSD or hard drive stores the operating system, applications and user files." aria-label="Learn about storage">S</button>
-        </div>
-        <div class="it3d-side">
-          <h3>Explore a computer system in 3D</h3>
-          <p>Rotate the system unit to inspect its different sides. The model is a visual learning aid for understanding computer hardware and maintenance.</p>
-          <div class="it3d-detail" id="it3dDetail" aria-live="polite">Select CPU, Network or Storage to see how each component contributes to a reliable computer system.</div>
-          <div class="it3d-actions">
-            <button class="primary" id="it3dRotate" type="button">Pause rotation</button>
-            <button id="it3dReset" type="button">Reset view</button>
-          </div>
-          <span class="it3d-hint">Keyboard and touch supported. The 3D model uses local CSS and JavaScript only.</span>
-        </div>
-      </div>`;
+  function sceneHtml(topic) {
+    const info = topics[topic];
+    return '<section class="it3d-panel" id="lesson3D" aria-label="Interactive 3D model for this lesson">' +
+      '<div class="it3d-stage" id="it3dStage" tabindex="0" aria-label="Drag to rotate the 3D model">' +
+        '<div class="it3d-grid"></div><div class="it3d-ring"></div><div class="it3d-ring ring-two"></div><div class="it3d-floor"></div>' +
+        '<div class="it3d-object" id="it3dObject">' + decorations(topic) +
+          '<div class="it3d-cube">' +
+            '<div class="it3d-face front"><small>' + info.face + '</small><span class="it3d-mark">' + info.mark + '</span><i class="it3d-face-line"></i><i class="it3d-face-line short"></i></div>' +
+            '<div class="it3d-face back"><small>UNIT 05</small><b>GRADE 12</b><i class="it3d-face-line"></i></div>' +
+            '<div class="it3d-face right"><small>MAINTAIN</small><b>01</b></div>' +
+            '<div class="it3d-face left"><small>CHECK</small><b>02</b></div>' +
+            '<div class="it3d-face top"><small>INFORMATION</small><b>TECHNOLOGY</b></div>' +
+            '<div class="it3d-face bottom"><small>LEARN · TEST · VERIFY</small></div>' +
+          '</div>' +
+        '</div>' +
+        '<button class="it3d-hotspot h1" type="button" data-node="0" aria-label="Explain point one">01</button>' +
+        '<button class="it3d-hotspot h2" type="button" data-node="1" aria-label="Explain point two">02</button>' +
+        '<button class="it3d-hotspot h3" type="button" data-node="2" aria-label="Explain point three">03</button>' +
+      '</div>' +
+      '<div class="it3d-copy"><span class="it3d-kicker">INTERACTIVE 3D LESSON · ' + topic.toUpperCase() + '</span>' +
+        '<h3>' + info.title + '</h3><p>' + info.description + '</p>' +
+        '<div class="it3d-detail" id="it3dDetail" aria-live="polite">Select 01, 02 or 03 to explore this model. Drag the model to rotate it.</div>' +
+        '<div class="it3d-actions"><button class="primary" id="it3dRotate" type="button">Pause animation</button><button id="it3dReset" type="button">Reset view</button></div>' +
+        '<span class="it3d-hint">Interactive CSS 3D model · Works without additional libraries</span></div></section>';
+  }
 
-    lead.after(panel);
+  function setRotation() {
+    const object = document.getElementById("it3dObject");
+    if (object) object.style.transform = "rotateX(" + rotX + "deg) rotateY(" + rotY + "deg)";
+  }
 
-    const stage = panel.querySelector("#it3dStage");
-    const object = panel.querySelector("#it3dObject");
-    const rotateButton = panel.querySelector("#it3dRotate");
-    const resetButton = panel.querySelector("#it3dReset");
-    const detail = panel.querySelector("#it3dDetail");
+  function bindScene(topic) {
+    const stage = document.getElementById("it3dStage");
+    const object = document.getElementById("it3dObject");
+    const detail = document.getElementById("it3dDetail");
+    const pause = document.getElementById("it3dRotate");
+    const reset = document.getElementById("it3dReset");
+    if (!stage || !object) return;
+    rotX = -17;
+    rotY = -25;
+    setRotation();
 
     stage.addEventListener("pointerdown", event => {
-      if (event.target.closest(".it3d-node")) return;
+      if (event.target.closest(".it3d-hotspot")) return;
       dragging = true;
       lastX = event.clientX;
       lastY = event.clientY;
@@ -78,51 +147,70 @@
     });
     stage.addEventListener("pointermove", event => {
       if (!dragging) return;
-      const dx = event.clientX - lastX;
-      const dy = event.clientY - lastY;
+      rotY += (event.clientX - lastX) * .65;
+      rotX = Math.max(-80, Math.min(80, rotX - (event.clientY - lastY) * .55));
       lastX = event.clientX;
       lastY = event.clientY;
-      rotationY += dx * .65;
-      rotationX = Math.max(-85, Math.min(85, rotationX - dy * .55));
-      setObjectRotation();
+      setRotation();
     });
-    const stopDrag = () => { dragging = false; };
-    stage.addEventListener("pointerup", stopDrag);
-    stage.addEventListener("pointercancel", stopDrag);
-    stage.querySelectorAll(".it3d-node").forEach(node => {
-      node.addEventListener("click", () => { detail.textContent = node.dataset.detail; });
+    const stop = () => { dragging = false; };
+    stage.addEventListener("pointerup", stop);
+    stage.addEventListener("pointercancel", stop);
+    stage.querySelectorAll(".it3d-hotspot").forEach(button => {
+      button.addEventListener("click", () => {
+        detail.textContent = infoText(topic, Number(button.dataset.node));
+      });
     });
-    rotateButton.addEventListener("click", () => {
+    pause.addEventListener("click", () => {
       autoRotate = !autoRotate;
-      object.classList.toggle("it3d-floating", autoRotate);
-      rotateButton.textContent = autoRotate ? "Pause rotation" : "Start rotation";
+      const cube = object.querySelector(".it3d-cube");
+      if (cube) cube.style.animationPlayState = autoRotate ? "running" : "paused";
+      pause.textContent = autoRotate ? "Pause animation" : "Start animation";
     });
-    resetButton.addEventListener("click", () => {
-      rotationX = -18;
-      rotationY = -28;
-      setObjectRotation();
-      detail.textContent = "View reset. Select a hardware node to explore its function.";
+    reset.addEventListener("click", () => {
+      rotX = -17;
+      rotY = -25;
+      setRotation();
+      detail.textContent = "View reset. Select a numbered point to explore this lesson model.";
     });
-    sceneReady = true;
-    setObjectRotation();
-    startRotation();
+    animate();
   }
 
-  function startRotation() {
-    if (frame) cancelAnimationFrame(frame);
-    let previous = 0;
+  function infoText(topic, index) { return topics[topic].detail[index] || "Explore this lesson model."; }
+
+  function renderScene() {
+    const topic = detectTopic();
+    slide.dataset.topic = topic || "";
+    const existing = slide.querySelector("#lesson3D");
+    if (!topic) {
+      existing?.remove();
+      activeTopic = "";
+      return;
+    }
+    if (topic === activeTopic && existing) return;
+    activeTopic = topic;
+    existing?.remove();
+    const lead = slide.querySelector(".lead");
+    if (!lead) return;
+    lead.insertAdjacentHTML("afterend", sceneHtml(topic));
+    bindScene(topic);
+  }
+
+  function animate() {
+    if (raf) cancelAnimationFrame(raf);
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     const tick = time => {
-      if (autoRotate && !dragging && sceneReady && time - previous > 32) {
-        rotationY += .22;
-        setObjectRotation();
-        previous = time;
+      if (autoRotate && !dragging && time - previousFrame > 34 && document.visibilityState === "visible") {
+        rotY += .16;
+        setRotation();
+        previousFrame = time;
       }
-      frame = requestAnimationFrame(tick);
+      raf = requestAnimationFrame(tick);
     };
-    if (!window.matchMedia("(prefers-reduced-motion: reduce)").matches) frame = requestAnimationFrame(tick);
+    raf = requestAnimationFrame(tick);
   }
 
-  function addCardTilt() {
+  function initCardTilt() {
     if (slide.dataset.tiltReady === "true") return;
     slide.dataset.tiltReady = "true";
     slide.addEventListener("pointermove", event => {
@@ -130,11 +218,10 @@
       const card = event.target.closest(".info-card, .content-card");
       if (!card) return;
       const rect = card.getBoundingClientRect();
-      const x = (event.clientX - rect.left) / rect.width;
-      const y = (event.clientY - rect.top) / rect.height;
-      const tiltY = (x - .5) * 5;
-      const tiltX = (.5 - y) * 5;
-      card.style.transform = `perspective(850px) rotateX(${tiltX}deg) rotateY(${tiltY}deg) translateY(-2px)`;
+      if (!rect.width || !rect.height) return;
+      const px = (event.clientX - rect.left) / rect.width;
+      const py = (event.clientY - rect.top) / rect.height;
+      card.style.transform = "perspective(850px) rotateX(" + ((.5 - py) * 4) + "deg) rotateY(" + ((px - .5) * 4) + "deg) translateY(-2px)";
       card.style.boxShadow = "0 12px 25px #173c5b16";
     });
     slide.addEventListener("pointerout", event => {
@@ -145,19 +232,119 @@
     });
   }
 
+  function tutorHtml() {
+    return '<button type="button" class="ai-tutor-launch" id="aiTutorLaunch" aria-expanded="false"><span class="ai-spark">✦</span> Ask AI Tutor</button>' +
+      '<section class="ai-tutor-window" id="aiTutorWindow" aria-label="Grade 12 IT AI tutor" aria-hidden="true">' +
+      '<header class="ai-tutor-header"><div class="ai-tutor-brand"><div class="ai-tutor-avatar">✦</div><div><b>Grade 12 IT Tutor</b><small>Unit 5 · AI learning assistant</small></div></div><button class="ai-tutor-close" id="aiTutorClose" type="button" aria-label="Close tutor">×</button></header>' +
+      '<div class="ai-tutor-messages" id="aiTutorMessages"><div class="ai-msg assistant">Hello! I can explain this Unit 5 lesson, give examples, or quiz you. What would you like to understand?</div></div>' +
+      '<div class="ai-tutor-chips"><button type="button" data-prompt="Explain this slide in simpler words.">Explain this slide</button><button type="button" data-prompt="Give me a real computer maintenance example.">Give an example</button><button type="button" data-prompt="Ask me three revision questions about this topic.">Quiz me</button></div>' +
+      '<form class="ai-tutor-compose" id="aiTutorForm"><textarea id="aiTutorInput" rows="1" maxlength="1200" placeholder="Ask about this lesson..." aria-label="Ask the AI tutor"></textarea><button type="submit" class="ai-tutor-send" id="aiTutorSend">Send</button></form>' +
+      '<div class="ai-tutor-status" id="aiTutorStatus">AI-generated answers · Do not enter private information.</div></section>';
+  }
+
+  const chatHistory = [];
+  function addChatMessage(role, content) {
+    const host = document.getElementById("aiTutorMessages");
+    const bubble = document.createElement("div");
+    bubble.className = "ai-msg " + role;
+    bubble.textContent = content;
+    host.appendChild(bubble);
+    host.scrollTop = host.scrollHeight;
+    return bubble;
+  }
+
+  function currentLessonContext() {
+    const text = Array.from(slide.querySelectorAll(".section-kicker,h2,.lead,.teaching-explanation,.info-card,.content-card,.callout,.step"))
+      .map(el => el.innerText || el.textContent || "").join("\n");
+    return {
+      section: slide.querySelector(".section-kicker")?.textContent?.trim() || "UNIT 5",
+      title: slide.querySelector("h2")?.textContent?.trim() || "Unit 5 overview",
+      content: text.slice(0, 4200)
+    };
+  }
+
+  async function askTutor(question) {
+    const input = document.getElementById("aiTutorInput");
+    const send = document.getElementById("aiTutorSend");
+    const status = document.getElementById("aiTutorStatus");
+    const clean = String(question || "").trim();
+    if (!clean || send.disabled) return;
+
+    chatHistory.push({ role: "user", content: clean });
+    addChatMessage("user", clean);
+    input.value = "";
+    send.disabled = true;
+    send.textContent = "...";
+    status.textContent = "Thinking about your Unit 5 question...";
+    const pending = addChatMessage("assistant", "Thinking…");
+
+    try {
+      const response = await fetch("/api/tutor", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ messages: chatHistory.slice(-8), lessonContext: currentLessonContext() })
+      });
+      const result = await response.json().catch(() => ({}));
+      if (!response.ok) {
+        let errorText = result.error || "The AI tutor could not answer right now.";
+        if (response.status === 503) {
+          errorText = "The tutor is displayed, but its AI model connection is not configured yet. Add AI_GATEWAY_API_KEY in Vercel Project Settings → Environment Variables, then redeploy the preview.";
+        }
+        throw new Error(errorText);
+      }
+      const answer = String(result.answer || "I could not generate an answer. Please try again.");
+      pending.textContent = answer;
+      chatHistory.push({ role: "assistant", content: answer });
+      status.textContent = "AI Tutor · Focused on the current lesson.";
+    } catch (error) {
+      pending.textContent = error.message || "Connection error. Please try again.";
+      status.textContent = "AI connection needs attention.";
+    } finally {
+      send.disabled = false;
+      send.textContent = "Send";
+      input.focus();
+    }
+  }
+
+  function initTutor() {
+    if (document.getElementById("aiTutorLaunch")) return;
+    document.body.insertAdjacentHTML("beforeend", tutorHtml());
+    const toggle = document.getElementById("aiTutorLaunch");
+    const windowEl = document.getElementById("aiTutorWindow");
+    function closeTutor() {
+      windowEl.classList.remove("open");
+      windowEl.setAttribute("aria-hidden", "true");
+      toggle.setAttribute("aria-expanded", "false");
+    }
+    toggle.addEventListener("click", () => {
+      windowEl.classList.toggle("open");
+      const isOpen = windowEl.classList.contains("open");
+      windowEl.setAttribute("aria-hidden", String(!isOpen));
+      toggle.setAttribute("aria-expanded", String(isOpen));
+      if (isOpen) document.getElementById("aiTutorInput").focus();
+    });
+    document.getElementById("aiTutorClose").addEventListener("click", closeTutor);
+    document.getElementById("aiTutorForm").addEventListener("submit", event => {
+      event.preventDefault();
+      askTutor(document.getElementById("aiTutorInput").value);
+    });
+    document.querySelectorAll(".ai-tutor-chips button").forEach(button => {
+      button.addEventListener("click", () => askTutor(button.dataset.prompt));
+    });
+    document.addEventListener("keydown", event => { if (event.key === "Escape") closeTutor(); });
+  }
+
   function refresh() {
-    mountScene();
-    addCardTilt();
+    renderScene();
+    initCardTilt();
   }
 
   refresh();
-  const observer = new MutationObserver(() => {
-    sceneReady = false;
-    refresh();
-  });
+  initTutor();
+  const observer = new MutationObserver(refresh);
   observer.observe(slide, { childList: true, subtree: true });
   window.addEventListener("beforeunload", () => {
     observer.disconnect();
-    if (frame) cancelAnimationFrame(frame);
+    if (raf) cancelAnimationFrame(raf);
   }, { once: true });
 })();
