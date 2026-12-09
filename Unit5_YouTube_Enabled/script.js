@@ -1270,6 +1270,7 @@ function renderTimedQuestion() {
     <div class="timed-answer-options">${answerControl}</div>
   `;
 
+  updateQuestionNavigator(timedQuestionIndex + 1);
   updateTimedClock();
   timedQuestionInterval = setInterval(() => {
     timedQuestionSeconds--;
@@ -1362,15 +1363,14 @@ function nextTimedQuestion() {
 // FINAL PAGE WITH EIGHT BLANK STUDENT NAME LINES
 
 const groupNames = [
-    { name: "1.ABRHAM FKADU", number: "ID: 3" },
-    { name: "2.BETELHEM TADIWOS", number: "ID: 13" },
-    { name: "3.DAGIM ASEFA", number: "ID: 23" },
-    { name: "4.EKRAM SIRAJ", number: "ID: 33" },
-    { name: "5.GIER LUAL", number: "ID: 43" },
-    { name: "6.LEUL MENGESHA", number: "ID: 49" },
-    { name: "7.MIHRET GETACHEW", number: "ID: 53" },
-    { name: "8.TAREKEGN KASA", number: "ID: 63" },
-    
+    { name: "ABRHAM FKADU", number: "ID: 3" },
+    { name: "BETELEM TADIWOS", number: "ID: 13" },
+    { name: "DAGIM ASEFA", number: "ID: 23" },
+    { name: "EKRAM SIRAJ", number: "ID: 33" },
+    { name: "GIER LUAL", number: "ID: 43" },
+    { name: "LEUL MENGESHA", number: "ID: 49" },
+    { name: "MIHRET GETACHEW", number: "ID: 53" },
+    { name: "TAREKEGN KASA", number: "ID: 63" }
 ];
 /* Expose the complete authored website knowledge to the embedded A+7.2 tutor.
    This includes every slide, explanation, quiz, assessment and group-member entry. */
@@ -1388,29 +1388,37 @@ window.APLUS_KNOWLEDGE_BASE = {
   textbookReference: "Grade 12 Information Technology Student Textbook, Unit 5, printed pages 135–160."
 };
 function buildNamesPage() {
-    return `
-        <div class="names-instruction">
-            Group Members
+  const accentLengths = [37, 26, 22, 17, 12, 9, 6, 4];
+  return `
+    <section class="group-members-page" aria-label="Group members">
+      <header class="group-members-hero">
+        <div class="group-hero-people" aria-hidden="true">
+          <span class="person person-back"></span>
+          <span class="person person-left"></span>
+          <span class="person person-right"></span>
         </div>
-
-        <ol class="student-name-list">
-            ${groupNames.map(member => `
-                <li class="member-row">
-                    <span class="member-name">
-                        ${esc(member.name)}
-                    </span>
-
-                    <span class="member-number">
-                        ${esc(member.number)}
-                    </span>
-                </li>
-            `).join("")}
-        </ol>
-    `;
-            }
+        <h2>GROUP MEMBERS</h2>
+        <div class="group-hero-chip" aria-hidden="true">IT</div>
+      </header>
+      <ol class="student-name-list">
+        ${groupNames.map((member, index) => `
+          <li class="member-row">
+            <span class="member-index">${String(index + 1).padStart(2, "0")}</span>
+            <span class="member-name">${esc(member.name)}</span>
+            <span class="member-line" aria-hidden="true"><i style="width:${accentLengths[index]}%"></i></span>
+            <span class="member-user-icon" role="img" aria-label="Group member"><i></i><b></b></span>
+          </li>
+        `).join("")}
+      </ol>
+    </section>
+    <div class="group-members-footer">TEAM GRADE 12 IT <span>·</span> UNIT 5</div>
+  `;
+}
 // BUILD EACH SLIDE
 
 function buildSlide(s, i) {
+  if (s.namesPage) return buildNamesPage();
+
   // The name-list page is now slide 1, so the original lesson explanations
   // are shifted by one position. Keep dedicated explanations for the
   // name-list and assessment slides so their text remains correct.
@@ -1486,7 +1494,8 @@ function init() {
 
   slides.forEach((s, i) => {
     const button = document.createElement("button");
-    button.textContent = s.title;
+    const icon = s.namesPage ? "⌂" : (s.group.includes("5.1") ? "⇩" : s.group.includes("5.2") ? "⚙" : s.group.includes("5.3") ? "◈" : s.group.includes("5.4") ? "◎" : s.group.includes("5.5") ? "▣" : s.assessment ? "✓" : "▤");
+    button.innerHTML = `<span class="nav-entry-icon" aria-hidden="true">${icon}</span><span class="nav-entry-label">${esc(s.title)}</span>`;
     button.dataset.index = i;
     button.onclick = () => go(i);
     toc.appendChild(button);
@@ -1546,6 +1555,38 @@ function move(d) {
   show(current + d);
 }
 
+function updateQuestionNavigator(activeNumber) {
+  document.querySelectorAll(".question-number").forEach(button => {
+    const active = Number(button.dataset.question) === Number(activeNumber);
+    button.classList.toggle("active", active);
+    if (active) button.setAttribute("aria-current", "step");
+    else button.removeAttribute("aria-current");
+  });
+  const label = document.getElementById("questionNavCount");
+  if (label) label.textContent = `${activeNumber || 1} / 30`;
+}
+
+function goToQuestion(number) {
+  const questionNumber = Math.max(1, Math.min(30, Number(number) || 1));
+  const reviewIndex = slides.findIndex(item => item.assessment);
+  if (reviewIndex < 0) return;
+  go(reviewIndex);
+
+  if (questionNumber <= 24) {
+    timedQuestionIndex = questionNumber - 1;
+    renderTimedQuestion();
+    document.querySelector(".timed-quiz-section")?.scrollIntoView({ behavior: "smooth", block: "start" });
+  } else {
+    clearInterval(timedQuestionInterval);
+    const shortIndex = questionNumber - 25;
+    const shortSection = document.getElementById("short-answer-section");
+    if (shortSection) shortSection.hidden = false;
+    document.getElementById(`short-${shortIndex}`)?.scrollIntoView({ behavior: "smooth", block: "center" });
+  }
+  updateQuestionNavigator(questionNumber);
+}
+window.goToQuestion = goToQuestion;
+
 // QUIZ ANSWERS
 
 function answer(btn, si, qi, ai) {
@@ -1590,6 +1631,7 @@ document.addEventListener("keydown", e => {
 // START PRESENTATION
 
 init();
+updateQuestionNavigator(1);
 
 // IMAGE VIEWER
 
