@@ -105,7 +105,7 @@
             '<div class="it3d-face left"><small>CHECK</small><b>02</b></div>' +
             '<div class="it3d-face top"><small>INFORMATION</small><b>TECHNOLOGY</b></div>' +
             '<div class="it3d-face bottom"><small>LEARN · TEST · VERIFY</small></div>' +
-          '</div>' +;
+          '</div>';
     return '<section class="it3d-panel" id="lesson3D" aria-label="Interactive 3D model for this lesson">' +
       '<div class="it3d-stage" id="it3dStage" tabindex="0" aria-label="Drag to rotate the 3D model">' +
         '<div class="it3d-grid"></div><div class="it3d-ring"></div><div class="it3d-ring ring-two"></div><div class="it3d-floor"></div>' +
