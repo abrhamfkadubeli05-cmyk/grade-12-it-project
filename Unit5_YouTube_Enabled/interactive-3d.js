@@ -98,18 +98,19 @@
 
   function sceneHtml(topic) {
     const info = topics[topic];
-    return '<section class="it3d-panel" id="lesson3D" aria-label="Interactive 3D model for this lesson">' +
-      '<div class="it3d-stage" id="it3dStage" tabindex="0" aria-label="Drag to rotate the 3D model">' +
-        '<div class="it3d-grid"></div><div class="it3d-ring"></div><div class="it3d-ring ring-two"></div><div class="it3d-floor"></div>' +
-        '<div class="it3d-object" id="it3dObject">' + decorations(topic) +
-          '<div class="it3d-cube">' +
+    const modelMarkup = topic === "hardware" ? "" : '<div class="it3d-cube">' +
             '<div class="it3d-face front"><small>' + info.face + '</small><span class="it3d-mark">' + info.mark + '</span><i class="it3d-face-line"></i><i class="it3d-face-line short"></i></div>' +
             '<div class="it3d-face back"><small>UNIT 05</small><b>GRADE 12</b><i class="it3d-face-line"></i></div>' +
             '<div class="it3d-face right"><small>MAINTAIN</small><b>01</b></div>' +
             '<div class="it3d-face left"><small>CHECK</small><b>02</b></div>' +
             '<div class="it3d-face top"><small>INFORMATION</small><b>TECHNOLOGY</b></div>' +
             '<div class="it3d-face bottom"><small>LEARN · TEST · VERIFY</small></div>' +
-          '</div>' +
+          '</div>' +;
+    return '<section class="it3d-panel" id="lesson3D" aria-label="Interactive 3D model for this lesson">' +
+      '<div class="it3d-stage" id="it3dStage" tabindex="0" aria-label="Drag to rotate the 3D model">' +
+        '<div class="it3d-grid"></div><div class="it3d-ring"></div><div class="it3d-ring ring-two"></div><div class="it3d-floor"></div>' +
+        '<div class="it3d-object" id="it3dObject">' + decorations(topic) +
+          modelMarkup +
         '</div>' +
         '<button class="it3d-hotspot h1" type="button" data-node="0" aria-label="Explain point one">01</button>' +
         '<button class="it3d-hotspot h2" type="button" data-node="1" aria-label="Explain point two">02</button>' +
