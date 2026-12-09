@@ -1419,7 +1419,7 @@ function buildNamesPage() {
           <li class="member-row">
             <span class="member-index">${String(index + 1).padStart(2, "0")}</span>
             <span class="member-name">${esc(member.name)}</span>
-            <span class="member-id">ID: ${esc(String(member.number).replace(/^ID:\\s*/, ""))}</span>
+            <span class="member-id">ID: ${esc(String(member.number).replace("ID: ", ""))}</span>
             <span class="member-line" aria-hidden="true"><i style="width:${accentLengths[index]}%"></i></span>
             <span class="member-user-icon" role="img" aria-label="Group member"><i></i><b></b></span>
           </li>
