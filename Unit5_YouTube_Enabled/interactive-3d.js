@@ -88,7 +88,7 @@
   }
 
   function decorations(topic) {
-    if (topic === "software") return '<span class="it3d-token t1">INSTALL.EXE</span><span class="it3d-token t2">VERIFY</span><span class="it3d-token t3">APP READY</span><span class="it3d-token t2">SETUP</span>';
+    if (topic === "software") return '<span class="it3d-token t1">INSTALL.EXE</span><span class="it3d-token t2">VERIFY</span><span class="it3d-token t3">APP READY</span>';
     if (topic === "troubleshoot") return '<span class="it3d-alert">!</span><span class="it3d-gear">⚙</span><span class="it3d-token t1">ERROR</span><span class="it3d-token t2">DIAGNOSE</span><span class="it3d-token t3">RESOLVED</span>';
     if (topic === "tools") return '<span class="it3d-disk"></span><span class="it3d-gear">⚙</span><span class="it3d-toolbadge">SCAN · CLEAN · OPTIMIZE</span><span class="it3d-token t2">SYSTEM CHECK</span>';
     if (topic === "network") return '<span class="it3d-link l1"></span><span class="it3d-link l2"></span><span class="it3d-link l3"></span><span class="it3d-device d1">PC 01</span><span class="it3d-device d2">PC 02</span><span class="it3d-device d3">SERVER</span><span class="it3d-device d4">WAN</span>';
@@ -136,6 +136,10 @@
     if (!stage || !object) return;
     rotX = -17;
     rotY = -25;
+    autoRotate = true;
+    pause.textContent = "Pause animation";
+    const cube = object.querySelector(".it3d-cube");
+    if (cube) cube.style.animationPlayState = "running";
     setRotation();
 
     stage.addEventListener("pointerdown", event => {
