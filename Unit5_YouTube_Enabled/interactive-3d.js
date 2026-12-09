@@ -45,13 +45,13 @@
       ]
     },
     hardware: {
-      title: "Inspect and test physical connections",
-      description: "Explore a network cable, modular connector and cable tester. A network fault can have a physical cause.",
-      mark: "RJ45", face: "CABLE TEST", tags: ["CONNECTOR", "PIN ORDER", "TEST"],
+      title: "Maintain computer hardware and cooling",
+      description: "Watch a CPU cooling fan rotate, move air through the case and reveal how careful dust removal helps maintain cooling.",
+      mark: "CPU", face: "COOLING FAN", tags: ["ROTATE", "AIRFLOW", "CLEAN"],
       detail: [
-        "Connector: an RJ45-style modular plug terminates a twisted-pair Ethernet cable.",
-        "Wiring: the conductors must follow the selected wiring standard and correct pin order.",
-        "Cable tester: testing both ends can reveal open, shorted, crossed or miswired conductors."
+        "CPU fan: the motor rotates the blades to move air across the heat sink and help remove heat from the processor.",
+        "Airflow: the fan moves air through the computer case; blocked vents and dust can reduce cooling performance.",
+        "Maintenance: shut down and unplug the computer before cleaning. Use suitable compressed air carefully and prevent the fan from overspinning."
       ]
     },
     overview: {
@@ -92,7 +92,7 @@
     if (topic === "troubleshoot") return '<span class="it3d-alert">!</span><span class="it3d-gear">⚙</span><span class="it3d-token t1">ERROR</span><span class="it3d-token t2">DIAGNOSE</span><span class="it3d-token t3">RESOLVED</span>';
     if (topic === "tools") return '<span class="it3d-disk"></span><span class="it3d-gear">⚙</span><span class="it3d-toolbadge">SCAN · CLEAN · OPTIMIZE</span><span class="it3d-token t2">SYSTEM CHECK</span>';
     if (topic === "network") return '<span class="it3d-link l1"></span><span class="it3d-link l2"></span><span class="it3d-link l3"></span><span class="it3d-device d1">PC 01</span><span class="it3d-device d2">PC 02</span><span class="it3d-device d3">SERVER</span><span class="it3d-device d4">WAN</span>';
-    if (topic === "hardware") return '<span class="it3d-cable"></span><span class="it3d-plug"></span><span class="it3d-tester">CABLE TESTER</span>';
+    if (topic === "hardware") return '<div class="it3d-fan-unit" aria-label="Animated CPU cooling fan"><div class="it3d-fan-housing"><div class="it3d-fan-blades"><i></i><i></i><i></i><i></i></div><b class="it3d-fan-hub"></b></div><span class="it3d-fan-label">CPU COOLING FAN</span></div><span class="it3d-airflow air-one"></span><span class="it3d-airflow air-two"></span><span class="it3d-airflow air-three"></span><span class="it3d-dust dust-one"></span><span class="it3d-dust dust-two"></span><span class="it3d-dust dust-three"></span><span class="it3d-token t2">AIRFLOW</span><span class="it3d-token t3">DUST CONTROL</span>';
     return '<span class="it3d-token t1">CPU</span><span class="it3d-token t2">NETWORK</span><span class="it3d-token t3">STORAGE</span>';
   }
 
