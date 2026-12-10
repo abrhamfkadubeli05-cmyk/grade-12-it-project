@@ -99,3 +99,78 @@
 .timed-score{margin-top:12px;color:#52677c;font-size:12px;font-weight:700;}
 .short-answer-section[hidden]{display:none!important;}
 @media(max-width:600px){.timed-question-card{min-height:0}.timed-quiz-topline{font-size:9px}}
+
+/* EDITABLE: Main theme colors — change these values to recolor the website. */
+:root {
+  --ink: #12243a;
+  --muted: #64758a;
+  --blue: #1677d2;
+  --sky: #eaf5ff;
+  --line: #dce7f1;
+  --paper: #ffffff;
+  --bg: #f3f7fb;
+  --navy: #10243b;
+}
+
+/* EDITABLE: Animated page background — adjust colors and duration here. */
+body {
+  position: relative;
+  isolation: isolate;
+  min-height: 100vh;
+  background: #edf5fc;
+}
+
+body::before {
+  content: "";
+  position: fixed;
+  inset: -35%;
+  z-index: -2;
+  pointer-events: none;
+  background:
+    radial-gradient(circle at 18% 24%, rgba(202, 15, 118, .13), transparent 28%),
+    radial-gradient(circle at 78% 32%, rgba(22, 119, 210, .16), transparent 30%),
+    radial-gradient(circle at 55% 82%, rgba(87, 190, 220, .17), transparent 32%),
+    linear-gradient(125deg, #f7fbff, #edf5fc, #fff4fa, #eef8ff);
+  background-size: 160% 160%;
+  animation: pageBackgroundDrift 24s ease-in-out infinite alternate;
+}
+
+body::after {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  opacity: .45;
+  background-image: radial-gradient(rgba(42, 111, 160, .13) .8px, transparent .8px);
+  background-size: 26px 26px;
+  animation: pageDotsDrift 36s linear infinite;
+}
+
+@keyframes pageBackgroundDrift {
+  0% { background-position: 0% 20%; transform: rotate(0deg) scale(1); }
+  100% { background-position: 100% 80%; transform: rotate(3deg) scale(1.06); }
+}
+
+@keyframes pageDotsDrift {
+  from { background-position: 0 0; }
+  to { background-position: 104px 78px; }
+}
+
+/* EDITABLE: Page surface — keep the main area transparent to reveal the motion background. */
+.main {
+  background: transparent;
+}
+
+/* EDITABLE: Global animation speed — increase or reduce the background motion duration. */
+:root {
+  --page-motion-speed: 24s;
+}
+
+/* EDITABLE: Accessibility — respect visitors who prefer reduced motion. */
+@media (prefers-reduced-motion: reduce) {
+  body::before,
+  body::after {
+    animation: none !important;
+  }
+}
