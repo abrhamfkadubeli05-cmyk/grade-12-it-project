@@ -132,7 +132,7 @@ body::before {
     radial-gradient(circle at 55% 82%, rgba(87, 190, 220, .17), transparent 32%),
     linear-gradient(125deg, #f7fbff, #edf5fc, #fff4fa, #eef8ff);
   background-size: 160% 160%;
-  animation: pageBackgroundDrift 24s ease-in-out infinite alternate;
+  animation: pageBackgroundDrift var(--page-motion-speed, 24s) ease-in-out infinite alternate;
 }
 
 body::after {
