@@ -541,3 +541,110 @@ body{background:#f3f7fb;color:#12243a}
 @media(prefers-reduced-motion:reduce){
   .assessment-question-number{transition:none!important}
 }
+
+
+/* Animated preview refresh: richer lesson motion, with the existing lesson content and roster untouched. */
+.it3d-stage{
+  min-height:270px;
+  background:
+    radial-gradient(ellipse at 50% 58%,color-mix(in srgb,var(--topic-accent,#2386ca) 16%,transparent),transparent 56%),
+    linear-gradient(145deg,rgba(255,255,255,.9),rgba(233,246,255,.64));
+  border:1px solid color-mix(in srgb,var(--topic-accent,#2386ca) 20%,#fff);
+  border-radius:18px;
+  box-shadow:inset 0 0 35px rgba(53,147,207,.07),0 12px 26px rgba(23,70,105,.07);
+}
+.it3d-stage:before{
+  content:"";position:absolute;inset:12px;border:1px solid color-mix(in srgb,var(--topic-accent,#2386ca) 16%,transparent);
+  border-radius:14px;pointer-events:none;opacity:.8;
+}
+.it3d-stage:after{
+  content:"";position:absolute;inset:0;pointer-events:none;opacity:.24;
+  background:repeating-linear-gradient(0deg,transparent 0 5px,rgba(255,255,255,.55) 6px 7px);
+  mix-blend-mode:screen;animation:it3dScanFlicker 5s steps(2,end) infinite;
+}
+@keyframes it3dScanFlicker{0%,100%{opacity:.12}50%{opacity:.34}}
+.it3d-ring{filter:drop-shadow(0 0 7px color-mix(in srgb,var(--topic-accent,#2386ca) 45%,transparent));}
+.it3d-ring.ring-two{animation-duration:13s;opacity:.72}
+.it3d-floor{width:280px;height:76px;opacity:.3;filter:blur(11px);animation:it3dFloorPulse 3.4s ease-in-out infinite alternate}
+@keyframes it3dFloorPulse{from{transform:scale(.82);opacity:.16}to{transform:scale(1.12);opacity:.36}}
+.it3d-object{filter:drop-shadow(0 18px 19px rgba(20,72,110,.18));}
+.it3d-cube{animation:it3dFloat 3.1s ease-in-out infinite,it3dCubeGlow 4s ease-in-out infinite alternate}
+@keyframes it3dCubeGlow{from{filter:drop-shadow(0 0 0 rgba(57,186,255,0))}to{filter:drop-shadow(0 0 15px rgba(57,186,255,.35))}}
+.it3d-face{box-shadow:inset 0 0 28px rgba(99,191,244,.18),0 0 15px rgba(53,160,218,.12)}
+.it3d-hotspot{box-shadow:0 0 0 0 color-mix(in srgb,var(--topic-accent,#2386ca) 38%,transparent),0 5px 15px rgba(22,70,110,.15);animation:it3dHotspotPulse 2.2s ease-out infinite}
+.it3d-hotspot.h2{animation-delay:.7s}.it3d-hotspot.h3{animation-delay:1.4s}
+@keyframes it3dHotspotPulse{0%{box-shadow:0 0 0 0 color-mix(in srgb,var(--topic-accent,#2386ca) 36%,transparent),0 5px 15px rgba(22,70,110,.15)}70%{box-shadow:0 0 0 10px transparent,0 5px 15px rgba(22,70,110,.15)}100%{box-shadow:0 0 0 0 transparent,0 5px 15px rgba(22,70,110,.15)}}
+.it3d-scanline{
+  position:absolute;z-index:1;left:4%;right:4%;top:10%;height:2px;pointer-events:none;
+  background:linear-gradient(90deg,transparent,var(--topic-accent,#2386ca),#fff,var(--topic-accent,#2386ca),transparent);
+  box-shadow:0 0 12px var(--topic-accent,#2386ca);opacity:.7;
+  animation:it3dScanSweep 5.2s ease-in-out infinite;
+}
+@keyframes it3dScanSweep{0%,100%{transform:translateY(0);opacity:0}12%{opacity:.65}88%{opacity:.65}100%{transform:translateY(205px)}}
+.it3d-energy-orb{
+  position:absolute;z-index:1;width:13px;height:13px;left:calc(50% - 6px);top:calc(50% - 6px);
+  border-radius:50%;background:#fff;box-shadow:0 0 10px 4px var(--topic-accent,#2386ca),0 0 35px 13px color-mix(in srgb,var(--topic-accent,#2386ca) 40%,transparent);
+  opacity:.8;animation:it3dOrbOrbit 7s linear infinite;
+}
+@keyframes it3dOrbOrbit{from{transform:rotate(0deg) translateX(128px) rotate(0deg) scale(.75)}50%{transform:rotate(180deg) translateX(128px) rotate(-180deg) scale(1.2)}to{transform:rotate(360deg) translateX(128px) rotate(-360deg) scale(.75)}}
+.it3d-particle-field{position:absolute;inset:0;z-index:1;pointer-events:none}
+.it3d-particle-field i{
+  position:absolute;left:var(--px);top:var(--py);width:4px;height:4px;border-radius:50%;
+  background:var(--topic-accent,#2386ca);box-shadow:0 0 9px 2px color-mix(in srgb,var(--topic-accent,#2386ca) 55%,transparent);
+  animation:it3dParticleRise var(--pd,4s) ease-in-out infinite;animation-delay:var(--delay,0s);opacity:0;
+}
+.it3d-particle-field i:nth-child(1){--px:12%;--py:72%;--pd:4.2s;--delay:-1s}
+.it3d-particle-field i:nth-child(2){--px:20%;--py:45%;--pd:5s;--delay:-3s}
+.it3d-particle-field i:nth-child(3){--px:28%;--py:80%;--pd:3.8s;--delay:-2s}
+.it3d-particle-field i:nth-child(4){--px:36%;--py:30%;--pd:4.8s;--delay:-1.7s}
+.it3d-particle-field i:nth-child(5){--px:66%;--py:78%;--pd:4.5s;--delay:-2.5s}
+.it3d-particle-field i:nth-child(6){--px:75%;--py:34%;--pd:5.3s;--delay:-.5s}
+.it3d-particle-field i:nth-child(7){--px:85%;--py:68%;--pd:3.9s;--delay:-3.2s}
+.it3d-particle-field i:nth-child(8){--px:92%;--py:43%;--pd:4.6s;--delay:-2s}
+.it3d-particle-field i:nth-child(9){--px:8%;--py:28%;--pd:5.1s;--delay:-2.8s}
+.it3d-particle-field i:nth-child(10){--px:44%;--py:88%;--pd:4s;--delay:-.9s}
+.it3d-particle-field i:nth-child(11){--px:58%;--py:17%;--pd:4.7s;--delay:-1.9s}
+.it3d-particle-field i:nth-child(12){--px:96%;--py:84%;--pd:5.2s;--delay:-3.7s}
+@keyframes it3dParticleRise{0%{transform:translate3d(0,18px,0) scale(.4);opacity:0}25%{opacity:.9}75%{opacity:.65}100%{transform:translate3d(12px,-40px,0) scale(1.35);opacity:0}}
+.it3d-hud-label{
+  position:absolute;z-index:4;top:14px;padding:5px 8px;border:1px solid color-mix(in srgb,var(--topic-accent,#2386ca) 35%,#fff);
+  border-radius:7px;background:rgba(255,255,255,.78);backdrop-filter:blur(8px);
+  color:#45677f;font:800 8px 'DM Sans',sans-serif;letter-spacing:1px;
+}
+.it3d-hud-label b{color:var(--topic-accent,#2386ca);margin-left:4px}
+.it3d-hud-label.hud-left{left:14px}.it3d-hud-label.hud-right{right:14px}
+.it3d-panel{border-color:#cfe3f1;box-shadow:0 14px 34px rgba(21,76,116,.09);transition:transform .3s ease,box-shadow .3s ease}
+.it3d-panel:hover{transform:translateY(-2px);box-shadow:0 18px 38px rgba(21,76,116,.13)}
+/* A+7.2 stays closed until the learner taps its floating launcher. */
+.ai-tutor-launch{
+  right:22px;bottom:20px;min-height:48px;padding:11px 17px;position:fixed;isolation:isolate;
+  background:linear-gradient(120deg,#9d0a5b,#d51b83 58%,#7e35d9);
+  box-shadow:0 8px 26px rgba(164,15,105,.28),0 0 0 1px rgba(255,255,255,.22) inset;
+  transition:transform .2s ease,box-shadow .2s ease;
+}
+.ai-tutor-launch:hover{transform:translateY(-3px);box-shadow:0 13px 30px rgba(164,15,105,.36),0 0 0 1px rgba(255,255,255,.3) inset}
+.ai-tutor-launch .a-plus-mark{position:relative;z-index:2;font-size:18px}
+.ai-launch-orbit{position:absolute;z-index:0;inset:-5px;border:1px solid rgba(239,139,207,.65);border-radius:999px;animation:aiLaunchOrbit 4s linear infinite}
+.ai-launch-pulse{position:absolute;z-index:-1;inset:-7px;border-radius:999px;border:1px solid rgba(220,69,164,.6);animation:aiLaunchPulse 2.5s ease-out infinite}
+@keyframes aiLaunchOrbit{to{transform:rotate(360deg)}}
+@keyframes aiLaunchPulse{0%{transform:scale(.9);opacity:.75}100%{transform:scale(1.24);opacity:0}}
+.ai-tutor-window{
+  right:22px;bottom:80px;width:min(350px,calc(100vw - 28px));height:min(455px,calc(100vh - 112px));
+  border-radius:18px;transform-origin:bottom right;
+  box-shadow:0 18px 55px rgba(25,32,75,.27),0 0 0 1px rgba(206,44,143,.08);
+}
+.ai-tutor-window.open{animation:aiTutorPop .24s cubic-bezier(.2,.8,.2,1) both}
+@keyframes aiTutorPop{from{opacity:0;transform:translateY(12px) scale(.94)}to{opacity:1;transform:translateY(0) scale(1)}}
+.ai-tutor-window.expanded{width:min(720px,calc(100vw - 40px));height:min(650px,calc(100vh - 90px))}
+@media(max-width:600px){
+  .ai-tutor-launch{right:14px;bottom:14px}
+  .ai-tutor-window{right:10px;bottom:70px;width:calc(100vw - 20px);height:min(490px,calc(100vh - 88px))}
+  .ai-tutor-window.expanded{right:5px;bottom:66px;width:calc(100vw - 10px);height:calc(100vh - 78px)}
+  .it3d-stage{min-height:245px}
+  .it3d-hud-label{font-size:7px}
+}
+@media(prefers-reduced-motion:reduce){
+  .it3d-stage:after,.it3d-ring,.it3d-floor,.it3d-cube,.it3d-hotspot,.it3d-scanline,.it3d-energy-orb,.it3d-particle-field i,
+  .ai-launch-orbit,.ai-launch-pulse,.ai-tutor-window.open{animation:none!important}
+  .ai-tutor-launch,.it3d-panel{transition:none!important}
+}
