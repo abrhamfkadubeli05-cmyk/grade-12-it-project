@@ -109,6 +109,10 @@
     return '<section class="it3d-panel" id="lesson3D" aria-label="Interactive 3D model for this lesson">' +
       '<div class="it3d-stage" id="it3dStage" tabindex="0" aria-label="Drag to rotate the 3D model">' +
         '<div class="it3d-grid"></div><div class="it3d-ring"></div><div class="it3d-ring ring-two"></div><div class="it3d-floor"></div>' +
+        '<div class="it3d-scanline" aria-hidden="true"></div><div class="it3d-energy-orb" aria-hidden="true"></div>' +
+        '<div class="it3d-particle-field" aria-hidden="true">' +
+          '<i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i>' +
+        '</div><div class="it3d-hud-label hud-left">SYSTEM SCAN <b>ACTIVE</b></div><div class="it3d-hud-label hud-right">LIVE MODEL <b>3D</b></div>' +
         '<div class="it3d-object" id="it3dObject">' + decorations(topic) +
           modelMarkup +
         '</div>' +
@@ -238,8 +242,8 @@
   }
 
   function tutorHtml() {
-    return '<button type="button" class="ai-tutor-launch" id="aiTutorLaunch" aria-expanded="false"><span class="a-plus-mark">A<sup>+</sup></span><span>A⁺7.2</span></button>' +
-      '<section class="ai-tutor-window open" id="aiTutorWindow" aria-label="A plus 7.2 AI assistant" aria-hidden="false">' +
+    return '<button type="button" class="ai-tutor-launch" id="aiTutorLaunch" aria-expanded="false"><span class="ai-launch-orbit" aria-hidden="true"></span><span class="a-plus-mark">A<sup>+</sup></span><span>A⁺7.2</span><span class="ai-launch-pulse" aria-hidden="true"></span></button>' +
+      '<section class="ai-tutor-window" id="aiTutorWindow" aria-label="A plus 7.2 AI assistant" aria-hidden="true">' +
       '<header class="ai-tutor-header">' +
         '<div class="ai-tutor-brand"><div class="ai-tutor-avatar"><span class="a-plus-mark">A<sup>+</sup></span></div><div><b>A⁺7.2 <em class="ai-recommended">Recommended</em></b><small>Your IT Learning Assistant</small></div></div>' +
         '<div class="ai-tutor-head-actions"><button class="ai-head-btn" id="aiTutorNew" type="button" title="New chat" aria-label="New chat">＋</button><button class="ai-head-btn" id="aiTutorHistoryToggle" type="button" title="Chat history" aria-label="Chat history">◷</button><button class="ai-head-btn" id="aiTutorExpand" type="button" title="Expand chat" aria-label="Expand chat">⤢</button><button class="ai-tutor-close" id="aiTutorClose" type="button" aria-label="Close assistant">×</button></div>' +
@@ -552,10 +556,10 @@
     document.body.insertAdjacentHTML("beforeend", tutorHtml());
     const toggle = document.getElementById("aiTutorLaunch");
     const windowEl = document.getElementById("aiTutorWindow");
-    toggle.style.display = "none";
-    toggle.setAttribute("aria-expanded", "true");
+    toggle.style.display = "flex";
+    toggle.setAttribute("aria-expanded", "false");
     function closeTutor() {
-      windowEl.classList.remove("open");
+      windowEl.classList.remove("open", "expanded");
       windowEl.setAttribute("aria-hidden", "true");
       toggle.setAttribute("aria-expanded", "false");
       toggle.style.display = "flex";
@@ -568,7 +572,10 @@
       windowEl.setAttribute("aria-hidden", String(!isOpen));
       toggle.setAttribute("aria-expanded", String(isOpen));
       toggle.style.display = isOpen ? "none" : "flex";
-      if (isOpen) document.getElementById("aiTutorInput").focus();
+      if (isOpen) {
+        windowEl.classList.remove("expanded");
+        document.getElementById("aiTutorInput").focus();
+      }
     });
     document.getElementById("aiTutorClose").addEventListener("click", closeTutor);
     document.getElementById("aiTutorAbout").addEventListener("click", () => {
