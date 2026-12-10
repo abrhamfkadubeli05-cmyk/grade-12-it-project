@@ -541,3 +541,41 @@ body{background:#f3f7fb;color:#12243a}
 @media(prefers-reduced-motion:reduce){
   .assessment-question-number{transition:none!important}
 }
+
+
+/* EDITABLE: Group member rows — keep the names and ID rows still, flat and free of hover effects. */
+#slide .group-members-page .member-row,
+#slide .group-members-page .member-row:hover,
+#slide .group-members-page .member-row:focus-within {
+  animation: none !important;
+  transform: none !important;
+  filter: none !important;
+  box-shadow: none !important;
+  transition: none !important;
+}
+
+/* EDITABLE: Group member row contents — remove movement and glow from names, numbers and icons. */
+#slide .group-members-page .member-row > *,
+#slide .group-members-page .member-row > *:hover {
+  animation: none !important;
+  transform: none !important;
+  filter: none !important;
+  text-shadow: none !important;
+  box-shadow: none !important;
+  transition: none !important;
+}
+
+/* EDITABLE: Group member page — prevent pointer-driven 3D effects on the roster. */
+#slide:has(.group-members-page) .member-row {
+  perspective: none !important;
+  transform-style: flat !important;
+  will-change: auto !important;
+}
+
+/* EDITABLE: Motion accessibility — disable decorative page motion when requested by the device. */
+@media (prefers-reduced-motion: reduce) {
+  body::before,
+  body::after {
+    animation: none !important;
+  }
+}
