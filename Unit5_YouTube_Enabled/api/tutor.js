@@ -83,54 +83,72 @@ module.exports = async function handler(req, res) {
       });
     }
 
-    const controller = new AbortController();
-    const timeout = setTimeout(() => controller.abort(), 30_000);
-    let geminiResponse;
-    try {
-      geminiResponse = await fetch(
-        "https://generativelanguage.googleapis.com/v1beta/models/" +
-          GEMINI_MODEL + ":generateContent",
-        {
-          method: "POST",
-          headers: {
-            "x-goog-api-key": apiKey,
-            "Content-Type": "application/json"
-          },
-          body: JSON.stringify({
-            system_instruction: {
-              parts: [{ text: systemPrompt }]
+    // Try the primary model first. If Google reports temporary overload,
+    // switch once to the lighter fallback model instead of immediately failing.
+    const modelCandidates = [GEMINI_MODEL, "gemini-3.5-flash-lite"];
+    let geminiResponse = null;
+    let result = {};
+    let usedModel = "";
+
+    for (let index = 0; index < modelCandidates.length; index += 1) {
+      const model = modelCandidates[index];
+      const controller = new AbortController();
+      const timeout = setTimeout(() => controller.abort(), 22_000);
+      try {
+        geminiResponse = await fetch(
+          "https://generativelanguage.googleapis.com/v1beta/models/" +
+            model + ":generateContent",
+          {
+            method: "POST",
+            headers: {
+              "x-goog-api-key": apiKey,
+              "Content-Type": "application/json"
             },
-            contents: messages,
-            generationConfig: {
-              temperature: 0.35,
-              maxOutputTokens: 1000
-            }
-          }),
-          signal: controller.signal
-        }
-      );
-    } finally {
-      clearTimeout(timeout);
+            body: JSON.stringify({
+              system_instruction: {
+                parts: [{ text: systemPrompt }]
+              },
+              contents: messages,
+              generationConfig: {
+                temperature: 0.35,
+                maxOutputTokens: 1200
+              }
+            }),
+            signal: controller.signal
+          }
+        );
+      } finally {
+        clearTimeout(timeout);
+      }
+
+      result = await geminiResponse.json().catch(() => ({}));
+      usedModel = model;
+
+      if ((geminiResponse.status === 503 || geminiResponse.status === 504) &&
+          index < modelCandidates.length - 1) {
+        console.warn("Primary Gemini model temporarily unavailable; trying fallback model.");
+        continue;
+      }
+      break;
     }
 
-    const result = await geminiResponse.json().catch(() => ({}));
-    if (!geminiResponse.ok) {
+    if (!geminiResponse || !geminiResponse.ok) {
       const providerMessage = String(result.error?.message || "Unknown Gemini API error");
-      console.error("Gemini API request failed:", geminiResponse.status, providerMessage);
+      console.error("Gemini API request failed:", geminiResponse?.status, usedModel, providerMessage);
 
-      if (geminiResponse.status === 401 || geminiResponse.status === 403) {
+      if (geminiResponse && (geminiResponse.status === 401 || geminiResponse.status === 403)) {
         return res.status(503).json({
           error: "Google Gemini rejected the API key or project. Check that GEMINI_API_KEY is correct and the Gemini API is enabled for its Google AI Studio project."
         });
       }
-      if (geminiResponse.status === 429) {
+      if (geminiResponse && geminiResponse.status === 429) {
         return res.status(429).json({
-          error: "The Gemini free-tier request limit has been reached. Wait for the quota to reset, then try again."
+          error: "The Gemini request quota is currently exhausted. Wait for your Google AI Studio quota to reset, then try again."
         });
       }
-      if (geminiResponse.status === 503 || geminiResponse.status === 504) {
+      if (geminiResponse && (geminiResponse.status === 503 || geminiResponse.status === 504)) {
         return res.status(503).json({
-          error: "Gemini is temporarily busy. Please try again in a moment."
+          error: "Both Gemini models are temporarily at capacity. Wait a little and tap Try again. Your question is still here."
         });
       }
       return res.status(502).json({
@@ -154,7 +172,7 @@ module.exports = async function handler(req, res) {
     }
 
     res.setHeader("Cache-Control", "no-store");
-    return res.status(200).json({ answer });
+    return res.status(200).json({ answer, model: usedModel });
   } catch (error) {
     console.error("A+7.2 Gemini endpoint error:", error && error.name ? error.name : "unknown");
     if (error && error.name === "AbortError") {
