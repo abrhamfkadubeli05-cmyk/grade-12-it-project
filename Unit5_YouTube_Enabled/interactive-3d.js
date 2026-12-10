@@ -498,11 +498,19 @@
       pending.appendChild(actions);
       chatHistory.push({ role: "assistant", content: answer });
       saveConversation();
-      status.textContent = "A⁺7.2 · Website-aware and ready for any subject.";
+      status.textContent = result.model && result.model !== "gemini-3.8-flash" ? "A⁺7.2 · Connected using backup model." : "A⁺7.2 · Website-aware and ready for any subject.";
       if (autoVoice) speakAnswer(answer, listen);
     } catch (error) {
       pending.querySelector(".ai-msg-text").textContent = error.message || "Connection error. Please try again.";
       status.textContent = "AI connection needs attention.";
+      const actions = document.createElement("div");
+      actions.className = "ai-msg-actions";
+      const retry = document.createElement("button");
+      retry.type = "button";
+      retry.textContent = "↻ Try again";
+      retry.addEventListener("click", regenerateAnswer);
+      actions.appendChild(retry);
+      pending.appendChild(actions);
     } finally {
       send.disabled = false;
       send.textContent = "↑";
