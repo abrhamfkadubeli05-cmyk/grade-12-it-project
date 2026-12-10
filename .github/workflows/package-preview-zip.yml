@@ -1,0 +1,25 @@
+name: Package Grade 12 IT preview ZIP
+
+on:
+  push:
+    branches:
+      - feature/animated-preview-compact-ai
+
+permissions:
+  contents: read
+
+jobs:
+  package:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out preview branch
+        uses: actions/checkout@v4
+      - name: Create project ZIP
+        run: zip -r Grade12-IT-Unit5-Preview.zip Unit5_YouTube_Enabled
+      - name: Upload project ZIP
+        uses: actions/upload-artifact@v4
+        with:
+          name: Grade12-IT-Unit5-Preview
+          path: Grade12-IT-Unit5-Preview.zip
+          if-no-files-found: error
+          retention-days: 7
