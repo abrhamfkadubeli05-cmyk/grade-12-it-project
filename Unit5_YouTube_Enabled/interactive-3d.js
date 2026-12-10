@@ -468,7 +468,7 @@
       const result = await response.json().catch(() => ({}));
       if (!response.ok) {
         let errorText = result.error || "A⁺7.2 could not answer right now.";
-        if (response.status === 503) errorText = "The A⁺7.2 interface is ready, but the AI connection needs an AI_GATEWAY_API_KEY in Vercel Environment Variables before it can answer.";
+        if (response.status === 503) errorText = result.error || "A⁺7.2 could not connect to Google Gemini. Check the GEMINI_API_KEY setting in Vercel and redeploy.";
         throw new Error(errorText);
       }
       const answer = String(result.answer || "I could not generate an answer. Please try again.");
